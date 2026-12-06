@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500;1,6..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
+<script src="/data/config.js"></script>
 <title>receipt — 0866°</title>
 <meta name="description" content="your receipt from 0866°, vijayawada.">
 <style>
@@ -114,7 +115,7 @@ function render(o){
         ${o.utr ? `<dt>upi ref.</dt><dd>${esc(o.utr)}</dd>` : ""}
       </dl>
       <hr class="r-cut">
-      <p class="r-note">${cancelled ? "this order was cancelled." : "thank you for coming in. see you tomorrow."}</p>
+      <p class="r-note">${cancelled ? "this order was cancelled." : (window.SITE || {}).season === "christmas" ? "thank you for coming in. merry christmas, from all of us at the counter." : "thank you for coming in. see you tomorrow."}</p>
       <div class="barcode" aria-hidden="true"></div>
       <p class="r-small">zero eight double six · coffee, mostly cold.${paid ? "" : "<br>this receipt updates on its own once payment is confirmed."}</p>
     </article>

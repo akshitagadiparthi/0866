@@ -120,6 +120,10 @@ main { padding: 22px 0 60px; }
 .s-sizes button[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: var(--paper); text-decoration: line-through; }
 .s-sizes-hint { font-size: 14px; color: var(--ink-soft); font-style: italic; margin-left: 4px; }
 .s-nstatus span { display: inline-block; margin-right: 14px; }
+.s-cust { background: #FFFCF6; border: 1px solid rgba(57,24,15,.16); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.s-cphone { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.s-cphone b { font-family: var(--board); font-size: 18px; letter-spacing: .04em; margin-right: 4px; }
+.s-cphone .btn { font-size: 15px; padding: .4em 1em; }
 .s-on { color: #2F6E3B; font-weight: 600; } .s-off { color: var(--ink-soft); }
 </style>
 </head>
@@ -147,6 +151,7 @@ main { padding: 22px 0 60px; }
         <button class="on" data-tab="orders">orders</button>
         <button data-tab="stock">sold out</button>
         <button data-tab="menu" data-admin>menu &amp; prices</button>
+        <button data-tab="customers" data-admin>customers</button>
         <button data-tab="settings" data-admin>settings</button>
         <button id="logout2">log out</button>
       </nav>
@@ -180,6 +185,13 @@ main { padding: 22px 0 60px; }
         <div id="mnew"></div>
       </section>
 
+      <section id="t-customers" style="display:none;padding:0;max-width:640px">
+        <h2>customers</h2>
+        <p class="quiet">type a name or part of a phone number. similar spellings show up too, so check it's the right person before you message them. only customers who typed a number when ordering have one.</p>
+        <div class="field"><label for="cq">name or number</label><input id="cq" autocomplete="off" placeholder="samhitha"></div>
+        <div id="cres" style="margin-top:18px"></div>
+      </section>
+
       <section id="t-settings" style="display:none;padding:0;max-width:440px">
         <h2>settings</h2>
         <p class="quiet">admin only.</p>
@@ -204,6 +216,7 @@ main { padding: 22px 0 60px; }
 </div>
 
 <script src="/data/arrivals.js"></script>
+<script src="/data/config.js"></script>
 <script>
 const SB_DIRECT = "https://bzdgzfepkgwizvhpvuwe.supabase.co";
 const SB = "/sb";   // database calls go through 0866.in, because some indian internet providers block supabase.co
@@ -262,10 +275,11 @@ $("#logout2").onclick = () => { if (confirm("log out of this device?")) logout()
 
 document.querySelectorAll(".s-tabs button[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll(".s-tabs button[data-tab]").forEach(x => x.classList.toggle("on", x === b));
-  ["orders", "stock", "menu", "settings"].forEach(t => $("#t-" + t).style.display = t === b.dataset.tab ? "" : "none");
+  ["orders", "stock", "menu", "customers", "settings"].forEach(t => $("#t-" + t).style.display = t === b.dataset.tab ? "" : "none");
   if (b.dataset.tab === "menu") loadMenu();
   if (b.dataset.tab === "stock") loadStock();
   if (b.dataset.tab === "settings") loadNotify();
+  if (b.dataset.tab === "customers") setTimeout(() => $("#cq").focus(), 50);
 });
 document.querySelectorAll("#filters button").forEach(b => b.onclick = () => {
   filter = b.dataset.f; document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("on", x === b)); render();
@@ -358,7 +372,7 @@ setInterval(() => { if ($("#t-orders").style.display !== "none") render(); }, 30
 
 function waThanks(o){
   const items = o.items.map(i => `${i.qty} × ${i.name}${i.size ? " (" + i.size + ")" : ""}${(i.options || []).map(x => " · " + x).join("")}${(i.addons || []).map(x => " + " + x).join("")}`).join("\n");
-  const t = `hi ${o.customer_name}! thank you for ordering at 0866° ☕\n\norder ${pad(o.order_no)} · receipt ${o.receipt_no || ""}\n${items}\ntotal ₹${o.total} · ${o.payment_status === "paid" ? "paid ✓" : o.payment_method}\n\nwe'll call your number when it's ready. see you at the counter.\n— 0866°, vijayawada`;
+  const t = `hi ${o.customer_name}! thank you for ordering at 0866° ☕\n\norder ${pad(o.order_no)} · receipt ${o.receipt_no || ""}\n${items}\ntotal ₹${o.total} · ${o.payment_status === "paid" ? "paid ✓" : o.payment_method}\n\nwe'll call your number when it's ready. see you at the counter.${(window.SITE || {}).season === "christmas" ? "\nmerry christmas! 🎄" : ""}\n— 0866°, vijayawada`;
   return `https://wa.me/91${o.phone}?text=${encodeURIComponent(t)}`;
 }
 const thanked = id => { try { return (JSON.parse(localStorage.getItem("0866_thanked") || "[]")).includes(id); } catch { return false; } };
@@ -411,7 +425,7 @@ function renderStock(){
       ${(m.sizes || []).length ? `<div class="s-sizes">${m.sizes.map(z => `<button data-szout="${m.id}" data-sz="${esc(z)}" aria-pressed="${(m.sold_out_sizes || []).includes(z)}" aria-label="size ${esc(z)}">${esc(z)}</button>`).join("")}<span class="s-sizes-hint">tap a size to mark it sold out</span></div>` : ""}
     </div>`).join("") : "";
   const board = ((window.ARRIVALS && window.ARRIVALS.beans) || []).filter(b => b.origin);
-  $("#stockList").innerHTML = sec("drinks", stock.filter(m => !["merch", "brew", "food"].includes(m.category))) + sec("manual brews", stock.filter(m => m.category === "brew")) +
+  $("#stockList").innerHTML = sec("christmas specials", stock.filter(m => m.category === "holiday")) + sec("drinks", stock.filter(m => !["merch", "brew", "food", "holiday"].includes(m.category))) + sec("manual brews", stock.filter(m => m.category === "brew")) +
     (board.length ? `<h3 class="s-h">beans <small class="quiet" style="font-size:15px;font-style:normal">(from the arrivals board)</small></h3>` + board.map(b => { const st = beanStock[b.origin] || {}; return `
     <div class="s-stock ${st.sold_out ? "out" : ""}">
       <div class="s-stock-name">${esc(b.name)}<small>${esc(b.origin)}${st.premium ? ` · premium +${rs(st.premium)}` : ""}${st.sold_out ? " · hidden from orders" : ""}</small></div>
@@ -431,6 +445,26 @@ document.addEventListener("click", e => {
     m.sold_out_sizes = cur.includes(z) ? cur.filter(x => x !== z) : [...cur, z]; setStock(m, before);
     toast(m.sold_out_sizes.includes(z) ? `${m.name} ${z} marked sold out` : `${m.name} ${z} is back`); }
 });
+
+/* customers (admin only): past orders grouped by name and number */
+let cqTimer;
+$("#cq").addEventListener("input", () => { clearTimeout(cqTimer); cqTimer = setTimeout(findCustomers, 300); });
+async function findCustomers(){
+  const q = $("#cq").value.trim(), box = $("#cres");
+  if (q.length < 2) { box.innerHTML = ""; return; }
+  try {
+    const rows = await rpc("staff_find_customer", { p_pin: PIN, p_query: q });
+    if (q !== $("#cq").value.trim()) return;
+    box.innerHTML = rows.length ? rows.map(c => {
+      const last = new Date(c.last_order).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).toLowerCase();
+      const ph = c.phone ? `<div class="s-cphone"><b>${esc(c.phone.replace(/(\d{5})(\d{5})/, "$1 $2"))}</b>
+          <a class="btn ghost" href="tel:+91${esc(c.phone)}">call</a>
+          <a class="btn ghost" href="https://wa.me/91${esc(c.phone)}" target="_blank" rel="noopener">whatsapp</a></div>`
+        : `<div class="s-cphone quiet">no number given</div>`;
+      return `<div class="s-cust"><div class="s-stock-name">${esc(c.name)}<small>${c.orders} order${c.orders > 1 ? "s" : ""} · ${rs(c.spent)} · last on ${last}</small></div>${ph}</div>`;
+    }).join("") : `<p class="quiet">no one by that name yet.</p>`;
+  } catch (e) { box.innerHTML = `<p class="quiet">${esc(e.message)}</p>`; }
+}
 
 /* order alerts */
 async function loadNotify(){

@@ -1,0 +1,56 @@
+/* 0866° — christmas layer. Loaded only while data/config.js says season: "christmas". */
+:root {
+  --pine: #2E5641;
+  --pine-deep: #21402F;
+  --gold: #C9A24B;
+  --snow: #9FB4C9;
+}
+
+/* falling snow: drawn on one canvas above the page, never in the way of a tap */
+.xmas-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 35; }
+
+/* the thin ribbon above the header */
+.xmas-ribbon {
+  display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 9px var(--gutter, 20px); background: var(--pine); color: var(--paper, #F1EADB);
+  border-bottom: 2px solid var(--gold);
+  font-family: var(--board); font-weight: 700; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase;
+  text-decoration: none; text-align: center; line-height: 1.4; position: relative; z-index: 41;
+}
+.xmas-ribbon:hover { background: var(--pine-deep); color: var(--paper, #F1EADB); }
+.xmas-ribbon .sf, .xmas-ribbon b { color: var(--gold); }
+.xmas-ribbon b { white-space: nowrap; }
+@media (max-width: 640px) { .xmas-ribbon .long { display: none; } }
+
+/* home: one warm line under "coffee, mostly cold." */
+.xmas-hero { font-family: var(--display); font-style: italic; color: var(--pine); font-size: clamp(18px, 2vw, 24px); margin: 8px 0 0; animation: fadeup 1s ease 2s both; }
+
+/* home: the christmas band */
+.xmas-sec { background: var(--pine); color: var(--paper); position: relative; z-index: 1; overflow: hidden; }
+.xmas-sec::before { /* a string of baubles along the top edge */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; pointer-events: none;
+  background:
+    linear-gradient(var(--gold), var(--gold)) 0 3px / 100% 1px no-repeat,
+    radial-gradient(circle at 14px 9px, var(--gold) 0 4.5px, transparent 5px) 0 0 / 56px 16px repeat-x,
+    radial-gradient(circle at 42px 9px, #B23A2E 0 4.5px, transparent 5px) 0 0 / 56px 16px repeat-x;
+}
+.xmas-sec .kicker { color: var(--gold); }
+.xmas-sec h2 { color: var(--paper); }
+.xmas-sec .say { color: var(--paper); }
+.xmas-sec p { color: rgba(241,234,219,.86); }
+.xmas-sec .btn { background: var(--paper); color: var(--pine); border-color: var(--paper); }
+.xmas-sec .btn:hover { background: var(--gold); border-color: var(--gold); color: var(--pine-deep); }
+.xmas-sec .btn.ghost { background: transparent; color: var(--paper); border-color: var(--paper); }
+.xmas-sec .btn.ghost:hover { background: var(--paper); color: var(--pine); }
+.xmas-sec .board { --u: 19.4; --tmin: 12px; --tmax: 30px; }
+.xmas-note { font-family: var(--display); font-style: italic; font-size: 17px; margin-top: 14px; }
+
+/* menu + order pages: the christmas list gets a pine stripe and a little star */
+.xmas-list .m-row::before, .xmas-list .o-item::before { background: var(--pine) !important; }
+.xmas-list .m-code, .xmas-list .o-code { color: var(--pine) !important; }
+.xmas-kicker { color: var(--pine) !important; }
+.xmas-star { color: var(--gold); }
+
+/* order page tab */
+.o-tabs button[data-tab="christmas"][aria-selected="true"] { background: var(--pine); border-color: var(--pine); color: var(--paper); }
+.o-tabs button[data-tab="christmas"] { border-color: var(--pine); color: var(--pine); }

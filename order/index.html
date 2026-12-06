@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500;1,6..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
+<script src="/data/config.js"></script>
+<script>/* seasonal look, switched in data/config.js */ if ((window.SITE || {}).season === "christmas") { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/xmas.css"; document.head.append(l); }</script>
 <title>order — 0866°</title>
 <meta name="description" content="order at 0866°, vijayawada. pick your coffee, pay by upi or cash, and we'll call your number.">
 <style>
@@ -267,11 +269,20 @@ label.o-link { display: inline-block; font-size: 15px; color: var(--ink-soft); }
     </div>
   </header>
   <nav class="o-tabs" id="tabs" aria-label="menu sections"><div class="wrap"><div class="o-tabs-row" role="tablist">
+    <button role="tab" data-tab="christmas" aria-selected="false" hidden><span class="xmas-star" aria-hidden="true">✶</span> christmas<span class="c"></span></button>
     <button role="tab" data-tab="coffee" aria-selected="true">coffee<span class="c"></span></button>
     <button role="tab" data-tab="brews" aria-selected="false">slow bar<span class="c"></span></button>
     <button role="tab" data-tab="food" aria-selected="false" hidden>waffles &amp; food<span class="c"></span></button>
     <button role="tab" data-tab="merch" aria-selected="false">merch<span class="c"></span></button>
   </div></div></nav>
+  <section class="o-panel" id="christmas" hidden>
+    <div class="wrap">
+      <p class="kicker xmas-kicker">christmas · for december</p>
+      <h2>the christmas flight.</h2>
+      <p class="lede" style="max-width:26em">four iced specials and one proper hot chocolate, for the season. the regulars are all under coffee.</p>
+      <ol class="o-menu xmas-list" id="holidayMenu" style="margin-top:22px"></ol>
+    </div>
+  </section>
   <section class="o-panel" id="coffee">
     <div class="wrap">
       <ol class="o-menu" id="menu">
@@ -293,6 +304,11 @@ label.o-link { display: inline-block; font-size: 15px; color: var(--ink-soft); }
       <h2>loaded waffles.</h2>
       <p class="lede" style="max-width:26em">crisp waffles, loaded all the way. add a scoop of ice cream to any of them.</p>
       <div class="o-fgrid" id="foodMenu"></div>
+      <div id="sideSec" hidden style="margin-top: clamp(40px, 6vw, 64px)">
+        <p class="kicker">on the side</p>
+        <h2>a little something.</h2>
+        <div class="o-fgrid" id="sideMenu"></div>
+      </div>
     </div>
   </section>
   <section class="o-panel" id="merch" hidden>
@@ -376,7 +392,7 @@ function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("sh
   set(); setInterval(set, 60000);
 })();
 (function ticker(){
-  const items = ["now boarding", "order from your seat", "pay by upi or cash", "we'll call your number", "vijayawada 0866", "7:30 am to 10 pm, every day"];
+  const items = [...((window.SITE || {}).season === "christmas" ? ["merry christmas", "the christmas menu has landed", "merry season"] : []), "now boarding", "order from your seat", "pay by upi or cash", "we'll call your number", "vijayawada 0866", "7:30 am to 10 pm, every day"];
   const run = items.map(t => `<span>${t}<b>◆</b></span>`).join("");
   $("#ticker").innerHTML = `<div class="ticker-track" aria-hidden="true">${run}${run}${run}${run}</div>`;
 })();
@@ -420,11 +436,15 @@ async function loadBeans(){
     if (r.ok) { beanStock = {}; (await r.json()).forEach(b => beanStock[b.origin] = b); renderBrews(); renderCart(); } } catch {}
 }
 const keyFor = id => (opts[id] || []).length ? `${id}||${[...opts[id]].sort().join(",")}` : id;
+/* add-on chips: a paid one reads "+ extra shot · ₹59", a free one (iced) just "iced" */
+const addonShort = a => a.label.replace(/^scoop of /, "").replace(/ of espresso$/, "");
+const addonText = a => a.price ? `+ ${esc(addonShort(a))} · ${rs(a.price)}` : esc(addonShort(a));
+const addonAria = a => a.price ? `add ${a.label} for ${rs(a.price)}` : `make it ${a.label}`;
 const addonInfo = (m, keys) => keys.map(k => (m.addons || []).find(a => a.key === k)).filter(Boolean);
 
 async function loadMenu(){
   try {
-    const r = await fetch(`${SB}/rest/v1/menu_items?select=id,name,description,price,tag,category,kitchen_name,image,image_full,sizes,sold_out_sizes,available,addons,choices&order=sort.asc,created_at.asc`, { headers: H });
+    const r = await fetch(`${SB}/rest/v1/menu_items?select=id,name,description,price,tag,category,kitchen_name,emoji,image,image_full,sizes,sold_out_sizes,available,addons,choices&order=sort.asc,created_at.asc`, { headers: H });
     if (!r.ok) throw 0;
     menu = await r.json();
     for (const k in cart) { const { id, size, addons, temp, bean } = splitKey(k), m = menu.find(x => x.id === id);
@@ -436,7 +456,7 @@ async function loadMenu(){
       history.replaceState(null, "", location.pathname + location.hash);
       const m = menu.find(x => x.id === add);
       if (m && m.category === "brew") { if (m.available) bsel.method = m.id; setTimeout(() => showTab("brews"), 50); }
-      else if (m && m.available && !(m.sizes || []).length) { cart[add] = Math.min((cart[add] || 0) + 1, 20); setTimeout(() => { if (m.category === "food") showTab("food"); toast(`added ${m.name}`); }, 300); }
+      else if (m && m.available && !(m.sizes || []).length) { cart[add] = Math.min((cart[add] || 0) + 1, 20); setTimeout(() => { if (m.category === "food") showTab("food"); if (m.category === "holiday") showTab("christmas"); toast(`added ${m.name}`); }, 300); }
       else if (m && (m.sizes || []).length) setTimeout(() => showTab("merch"), 50);
     }
     store.set("0866_cart", cart);
@@ -456,7 +476,8 @@ setInterval(() => { if (!document.hidden && $("#orderView").className.indexOf("s
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadMenu(); });
 const isOut = l => !l.m.available || (l.size && (l.m.sold_out_sizes || []).includes(l.size)) || (l.bean && beanOut(l.bean));
 
-const coffee = () => menu.filter(m => !["merch", "brew", "food"].includes(m.category));
+const coffee = () => menu.filter(m => !["merch", "brew", "food", "holiday"].includes(m.category));
+const holiday = () => menu.filter(m => m.category === "holiday");
 const food = () => menu.filter(m => m.category === "food");
 const brews = () => menu.filter(m => m.category === "brew");
 function renderBrews(){
@@ -486,31 +507,37 @@ function brewBag(){
 const merch = () => menu.filter(m => m.category === "merch");
 function renderMenu(){
   $("#menu").innerHTML = coffee().map((m, i) => itemRow(m, i, `0866·${pad(i + 1)}`, 0)).join("") || `<li class="o-item"><p class="o-desc">nothing on the menu right now.</p></li>`;
+  const h = holiday();
+  showTabBtn("christmas", h.length);
+  $("#holidayMenu").innerHTML = h.map((m, i) => itemRow(m, i, `✶ 0866·x${i + 1}`, 0)).join("");
   const f = food();
   showTabBtn("food", f.length);
-  $("#foodMenu").innerHTML = f.map(foodCard).join("");
+  const isWaffle = m => m.emoji === "🧇" || /waffle/i.test(m.kitchen_name || "");
+  $("#foodMenu").innerHTML = f.filter(isWaffle).map((m, i) => foodCard(m, i, "f")).join("");
+  const side = f.filter(m => !isWaffle(m));
+  $("#sideSec").hidden = !side.length; $("#sideMenu").innerHTML = side.map((m, i) => foodCard(m, i, "s")).join("");
 }
 /* food card: a photo when one is set (menu & prices → photo), a drawn stand-in until then */
 const SAUCES = [["butterscotch", "milk", "#7A4528", "#D8962F"], ["white", "", "#F7EFDD"], ["dark", "", "#3A2116"], ["milk", "", "#7A4528"],
                 ["butterscotch", "", "#D8962F"], ["red velvet", "", "#9C2230"]];
 function standIn(m){
   const k = `${m.kitchen_name || ""} ${m.tag || ""} ${m.name}`.toLowerCase();
-  if (!(m.addons || []).length && /bread|loaf|cake/.test(k)) return `<span class="o-loaf"></span>`;
+  if (/bread|loaf|cake/.test(k) && !/waffle/.test(k)) return `<span class="o-loaf"></span>`;
   const s = SAUCES.find(([a, b]) => k.includes(a) && (!b || k.includes(b))) || ["", "", "#7A4528"];
   return `<span class="o-waffle" style="--s1:${s[2]};${s[3] ? `--s2:${s[3]}` : ""}"></span>`;
 }
-function foodCard(m, i){
+function foodCard(m, i, pre){
   const tag = m.tag ? `<span class="o-tag">${esc(m.tag)}</span>` : "";
   const ph = m.image ? `<button class="o-fph" data-zoom="${esc(m.image_full || m.image)}" aria-label="photo of ${esc(m.name)}"><img src="${esc(m.image)}" alt="${esc(m.name)}" loading="lazy" width="600" height="600">${tag}</button>`
                      : `<div class="o-fph" aria-hidden="true">${standIn(m)}${tag}</div>`;
   return `
-    <article class="o-fcard pop-${POPS[(i + 1) % POPS.length]}${m.available ? "" : " o-out"}" data-id="${m.id}">
+    <article class="o-fcard pop-${POPS[(i + (pre === "s" ? 4 : 1)) % POPS.length]}${m.available ? "" : " o-out"}" data-id="${m.id}">
       ${ph}
       <div class="o-fbody">
-        <div class="o-code">0866·f${i + 1}</div>
+        <div class="o-code">0866·${pre}${i + 1}</div>
         <h3 class="o-name">${esc(m.name)}</h3>
         <p class="o-desc">${esc(m.description)}</p>
-        ${m.available && (m.addons || []).length ? `<div class="o-addons">${m.addons.map(a => `<button class="o-addon" data-addon="${esc(a.key)}" data-for="${m.id}" aria-pressed="${(opts[m.id] || []).includes(a.key)}" aria-label="add ${esc(a.label)} for ${rs(a.price)}">+ ${esc(a.label.replace(/^scoop of /, "").replace(/ of espresso$/, ""))} · ${rs(a.price)}</button>`).join("")}</div>` : ""}
+        ${m.available && (m.addons || []).length ? `<div class="o-addons">${m.addons.map(a => `<button class="o-addon" data-addon="${esc(a.key)}" data-for="${m.id}" aria-pressed="${(opts[m.id] || []).includes(a.key)}" aria-label="${esc(addonAria(a))}">${addonText(a)}</button>`).join("")}</div>` : ""}
         <p class="o-hint" id="hint-${m.id}">${bagText(m.id)}</p>
         <div class="o-ffoot"><span class="o-price">${rs(m.price + addonInfo(m, opts[m.id] || []).reduce((t, a) => t + a.price, 0))}</span>${m.available ? `<span class="ctl">${ctl(m.id)}</span>` : `<span class="o-outtag">sold out</span>`}</div>
       </div>
@@ -522,7 +549,7 @@ function itemRow(m, i, code, shift){
     <li class="o-item pop-${POPS[(i + shift) % POPS.length]}${m.available ? "" : " o-out"}" data-id="${m.id}">
       <div class="o-code">${code}${m.tag ? `<span class="o-tag">${esc(m.tag)}</span>` : ""}</div>
       <div><h3 class="o-name">${esc(m.name)}</h3><p class="o-desc">${esc(m.description)}</p>
-        ${m.available && (m.addons || []).length ? `<div class="o-addons">${m.addons.map(a => `<button class="o-addon" data-addon="${esc(a.key)}" data-for="${m.id}" aria-pressed="${(opts[m.id] || []).includes(a.key)}" aria-label="add ${esc(a.label)} for ${rs(a.price)}">+ ${esc(a.label.replace(/ of espresso$/, ""))} · ${rs(a.price)}</button>`).join("")}</div>` : ""}
+        ${m.available && (m.addons || []).length ? `<div class="o-addons">${m.addons.map(a => `<button class="o-addon" data-addon="${esc(a.key)}" data-for="${m.id}" aria-pressed="${(opts[m.id] || []).includes(a.key)}" aria-label="${esc(addonAria(a))}">${addonText(a)}</button>`).join("")}</div>` : ""}
         <p class="o-hint" id="hint-${m.id}">${bagText(m.id)}</p></div>
       <div class="o-side"><span class="o-price">${rs(m.price + addonInfo(m, opts[m.id] || []).reduce((t, a) => t + a.price, 0))}</span><span class="ctl">${ctl(m.id)}</span></div>
     </li>`;
@@ -549,8 +576,8 @@ function bagText(id){
   const m = menu.find(x => x.id === id);
   const got = Object.entries(cart).filter(([k]) => splitKey(k).id === id).map(([k, q]) => { const p = splitKey(k);
     const lbl = p.size ? `<span class="o-sz">${esc(p.size)}</span>` : "";
-    const ad = m ? addonInfo(m, p.addons).map(a => "+ " + esc(a.label.replace(/ of espresso$/, ""))).join(" ") : "";
-    return `${[lbl, ad].filter(Boolean).join(" ") || (m && (m.addons || []).length ? "plain" : "")} × ${q}`.trim(); });
+    const ad = m ? addonInfo(m, p.addons).map(a => (a.price ? "+ " : "") + esc(addonShort(a))).join(" ") : "";
+    return `${[lbl, ad].filter(Boolean).join(" ") || (!m ? "" : m.category === "food" ? ((m.addons || []).length ? "plain" : "") : (m.addons || []).some(a => !a.price) ? "hot" : "regular")} × ${q}`.trim(); });
   return got.length ? `in your order: ${got.join(", ")}` : "";
 }
 function ctl(id){
@@ -618,7 +645,7 @@ function renderCart(){
   $("#cnt").textContent = count; $("#barTotal").textContent = rs(total) + " →"; $("#sheetTotal").textContent = rs(total);
   $("#bar").classList.toggle("show", count > 0 && !$("#orderView").classList.contains("show"));
   $("#lines").innerHTML = L.map(l => `
-    <div class="o-line"><span class="nm">${esc(l.m.name)}${l.size ? ` · <span class="o-sz">${esc(l.size)}</span>` : ""}${l.ad.map(a => `<span class="o-lineadd">+ ${esc(a.label)}</span>`).join("")}${l.temp ? `<span class="o-lineadd">${esc(l.temp)} · ${esc((beanOf(l.bean) || {}).name || l.bean)}${beanPrem(l.bean) ? " (premium)" : ""}</span>` : ""}<small>${rs(l.unit)} × ${l.qty} = ${rs(l.unit * l.qty)}</small>${isOut(l) ? `<span class="o-lineout">just sold out. please remove it.</span>` : ""}</span>
+    <div class="o-line"><span class="nm">${esc(l.m.name)}${l.size ? ` · <span class="o-sz">${esc(l.size)}</span>` : ""}${l.ad.map(a => `<span class="o-lineadd">${a.price ? "+ " : ""}${esc(a.label)}</span>`).join("")}${l.temp ? `<span class="o-lineadd">${esc(l.temp)} · ${esc((beanOf(l.bean) || {}).name || l.bean)}${beanPrem(l.bean) ? " (premium)" : ""}</span>` : ""}<small>${rs(l.unit)} × ${l.qty} = ${rs(l.unit * l.qty)}</small>${isOut(l) ? `<span class="o-lineout">just sold out. please remove it.</span>` : ""}</span>
       <span class="o-step"><button data-dec="${esc(l.key)}" aria-label="one less">−</button><b>${l.qty}</b><button data-inc="${esc(l.key)}" aria-label="one more">+</button></span></div>`).join("")
     || `<p class="o-desc" style="padding:16px 0">nothing here yet.</p>`;
   const anyOut = L.some(isOut), err = $("#err");
@@ -628,7 +655,7 @@ function renderCart(){
   const bh = document.getElementById("brewHint"); if (bh && !bh.classList.contains("warn")) bh.innerHTML = brewBag();
   if (!count && $("#sheet").classList.contains("show")) closeSheet();
   /* little counts on the tabs, so people see what's in the order from each section */
-  const sec = m => m.category === "brew" ? "brews" : m.category === "food" ? "food" : m.category === "merch" ? "merch" : "coffee";
+  const sec = m => m.category === "holiday" ? "christmas" : m.category === "brew" ? "brews" : m.category === "food" ? "food" : m.category === "merch" ? "merch" : "coffee";
   document.querySelectorAll(".o-tabs [data-tab]").forEach(b => { const n = L.filter(l => sec(l.m) === b.dataset.tab).reduce((a, l) => a + l.qty, 0); b.querySelector(".c").textContent = n || ""; });
 }
 const openSheet = () => { $("#scrim").classList.add("show"); $("#sheet").classList.add("show"); $("#err").textContent = ""; };
@@ -818,8 +845,9 @@ function beans(){
 document.addEventListener("visibilitychange", () => { if (document.hidden) { beansRun++; const c = $("#beans"); c.getContext("2d").clearRect(0, 0, c.width, c.height); c.style.display = "none"; } });
 
 /* ---------- tabs ---------- */
-const TABS = ["coffee", "brews", "food", "merch"];
-let tab = "coffee", want = (() => { try { return sessionStorage.getItem("0866_tab") || "coffee"; } catch { return "coffee"; } })();
+const TABS = ["christmas", "coffee", "brews", "food", "merch"];
+const SEASON_TAB = (window.SITE || {}).season === "christmas" ? "christmas" : "coffee";   // in season, the christmas tab opens first
+let tab = "coffee", want = (() => { try { return sessionStorage.getItem("0866_tab") || SEASON_TAB; } catch { return SEASON_TAB; } })();
 const tabBtn = t => document.querySelector(`.o-tabs [data-tab="${t}"]`);
 function showTab(t, scroll = true){
   if (TABS.includes(t)) { want = t; try { sessionStorage.setItem("0866_tab", t); } catch {} }
@@ -855,5 +883,6 @@ if (!location.hash && store.get("0866_order")) {
 }
 route();
 </script>
+<script>if ((window.SITE || {}).season === "christmas") { const x = document.createElement("script"); x.src = "/assets/xmas.js"; document.body.append(x); }</script>
 </body>
 </html>

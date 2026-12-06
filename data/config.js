@@ -13,6 +13,10 @@ window.SITE = {
   address: ["brindavan colony, sri ram nagar", "off benz circle, vijayawada"],
   hours: "7:30 am to 10 pm, every day",
 
+  // Seasonal look. "christmas" turns on the snow, the ribbon, the christmas
+  // band and the christmas tab on the order page. Set it to "" to switch off.
+  season: "christmas",
+
   // Paste your Google Apps Script web-app link here (see README, step 2).
   // Until then, forms fall back to opening WhatsApp.
   sheetUrl: "",

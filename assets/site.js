@@ -4,6 +4,13 @@
   const S = window.SITE || {};
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const page = document.body.dataset.page || "";
+  const xmas = S.season === "christmas";
+
+  /* ── seasonal layer (data/config.js → season) ────────── */
+  if (xmas) {
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/xmas.css"; document.head.append(l);
+    const x = document.createElement("script"); x.src = "/assets/xmas.js"; x.defer = true; document.body.append(x);
+  }
 
   /* ── helpers ─────────────────────────────────────────── */
   const $ = (s, r = document) => r.querySelector(s);
@@ -98,7 +105,7 @@
         </div>
       </div>
       <div class="foot-base">
-        <span>zero eight double six. vijayawada.</span>
+        <span>${xmas ? "merry christmas from " : ""}zero eight double six. vijayawada.</span>
         <img src="assets/img/logo-cream.png" alt="" width="673" height="284">
       </div>
     </div>`;
@@ -125,6 +132,7 @@
 
   /* ticker */
   window.O866.ticker = (el, items) => {
+    if (xmas) items = ["merry christmas", "the christmas menu has landed", "merry season", ...items];
     const run = items.map((t) => `<span>${t}<b>◆</b></span>`).join("");
     el.innerHTML = `<div class="ticker-track" aria-hidden="true">${run}${run}${run}${run}</div>`;
     el.setAttribute("aria-label", items.join(", ").toLowerCase());

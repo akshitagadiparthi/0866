@@ -5,70 +5,40 @@
    ───────────────────────────────────────────────────────────── */
 
 window.ARRIVALS = {
-  drop: "001",                   // this set's number
-  landed: "the first drop",      // when this set arrived, e.g. "1 november"
-  next: "fifteen days later",    // when the next set is due, e.g. "15 november"
+  drop: "002",                   // this set's number
+  landed: "6 december",          // when this set arrived, e.g. "1 november"
+  next: "around 21 december",    // when the next set is due, e.g. "15 november"
 
   beans: [
     {
-      origin: "YIRGACHEFFE",
-      type: "MICROLOT",
-      status: "ON BAR",
-      name: "ethiopia, yirgacheffe",
-      colour: "mango",
-      region: "yirgacheffe, southern ethiopia",
-      process: "microlot",
-      roast: "",
-      altitude: "",
-      tasting: "bright fruit, florals, a little spice, peeled mango",
-      roaster: "toffee coffee roasters",
-      link: "https://toffeecoffeeroasters.com/products/ethiopia-coffee-yirgacheffe-africa",
-      note: "from the part of the world where coffee began. bright and floral, with spice and ripe mango underneath. the bag has an abyssinian roller on it, a bird that dives at anything that gets too close."
-    },
-    {
-      origin: "KITHAGALALE",
-      type: "FERMENTED",
-      status: "ON BAR",
-      name: "tangerine, orange fermented",
-      colour: "tangerine",
-      region: "kithagalale estate, karnataka",
-      process: "washed, then fermented with orange pulp for 4–5 days",
-      roast: "medium",
-      altitude: "3,000 ft",
-      tasting: "orange, citrus, bright acidity",
-      roaster: "toffee coffee roasters",
-      link: "https://toffeecoffeeroasters.com/products/tangerine-orange-fermented-coffee",
-      note: "the beans sit with orange pulp for four to five days before they're roasted. it comes out bright and citrusy, and it holds up beautifully with milk. try it in a latte before you try it black."
-    },
-    {
-      origin: "KARNATAKA",
-      type: "BLEND",
+      origin: "RATNAGIRI",
+      type: "THERMAL",
       status: "LANDED",
-      name: "blonde caramel",
-      colour: "caramel",
-      region: "the high hills of karnataka",
-      process: "natural",
-      roast: "medium",
-      altitude: "",
-      tasting: "stone fruit, caramel, a sweet finish",
+      name: "ratnagiri estate, thermal shock",
+      colour: "tangerine",
+      region: "ratnagiri estate, chikkamagaluru, karnataka",
+      process: "thermal shock: fermented without air, then moved between hot and cold water baths, dried on raised beds",
+      roast: "light to medium",
+      altitude: "1,000–1,200 m",
+      tasting: "tropical fruit, berry sweetness, honey, bright acidity",
       roaster: "toffee coffee roasters",
-      link: "https://toffeecoffeeroasters.com/products/blonde-caramel-speciality-blend",
-      note: "stone fruit up front, caramel underneath. no syrup involved, that's just the bean. it wants to be cold."
+      link: "https://toffeecoffeeroasters.com/products/thermal-shock-ratnagiri-estate",
+      note: "a family estate in the chikkamagaluru hills, farmed since 1927. the cherries ferment without air, then get shocked between hot and cold water, which locks the fruit in. bright, juicy and clean. lovely as a pour over, and just as good iced."
     },
     {
-      origin: "MALABAR",
-      type: "MONSOONED",
-      status: "ON BAR",
-      name: "monsooned malabar",
-      colour: "monsoon",
-      region: "the malabar coast",
-      process: "monsooned",
-      roast: "",
+      origin: "CABERNET",
+      type: "BARREL",
+      status: "LANDED",
+      name: "cabernet sauvignon, wine barrel aged",
+      colour: "red",
+      region: "the high hills of karnataka",
+      process: "aged in a cabernet sauvignon wine barrel",
+      roast: "medium",
       altitude: "",
-      tasting: "mellow, soft body, a light bitterness",
+      tasting: "red grapes, a wine-like aroma, smooth",
       roaster: "toffee coffee roasters",
-      link: "https://toffeecoffeeroasters.com/products/monsooned-malabar-coffee",
-      note: "the oldest story on the board. coffee once sailed to europe through the monsoon and arrived swollen, pale and mellow. now it's done on purpose. low acid, soft body. if you grew up on filter coffee, start here."
+      link: "https://toffeecoffeeroasters.com/products/cabernet-sauvignon-wine-barrel-aged-coffee",
+      note: "the beans rest in a barrel that once held cabernet sauvignon, and come out smelling of red grapes. there's no alcohol in it, only what the barrel remembers. smooth and gentle, a good one for christmas evenings."
     }
   ]
 };
