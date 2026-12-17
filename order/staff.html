@@ -8,6 +8,7 @@
 <link rel="icon" href="/assets/img/bean.png" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500;1,6..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/desk.css">
 <title>counter — 0866°</title>
 <style>
 button { text-transform: inherit; }
@@ -125,12 +126,36 @@ main { padding: 22px 0 60px; }
 .s-cphone b { font-family: var(--board); font-size: 18px; letter-spacing: .04em; margin-right: 4px; }
 .s-cphone .btn { font-size: 15px; padding: .4em 1em; }
 .s-on { color: #2F6E3B; font-weight: 600; } .s-off { color: var(--ink-soft); }
+.s-new { display: block; width: fit-content; margin-top: 5px; padding: 1px 8px; border-radius: 6px; background: var(--red); color: #fff; font: 700 14px var(--board); letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
+.s-due { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--mango) 35%, #FFFCF6); border: 1px solid var(--mango); font-size: 18px; }
+.s-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.s-two .d-b { min-height: 58px; font-size: 18px; padding: 8px; }
+.s-house { font-family: var(--board); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+.s-foot { flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; }
+.s-foot button { padding: 8px 0; font-size: 16px; }
+.pk { border-top: 1px solid rgba(57,24,15,.14); padding: 10px 0; }
+.pk-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pk-row p { margin: 0; font-size: 20px; line-height: 1.2; } .pk-row small { color: var(--ink-soft); }
+.pk-q { display: flex; align-items: center; gap: 4px; flex: none; }
+.pk-q button { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--ink); background: none; color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; }
+.pk-q b { min-width: 30px; text-align: center; font: 700 22px var(--board); }
+.pk .d-chips { margin: 8px 0 2px; }
+.pk-bar { position: sticky; bottom: -22px; background: #FFFCF6; padding: 12px 0 14px; border-top: 1px solid rgba(57,24,15,.2); }
+.s-add866 { margin-left: auto; min-height: 44px; border: 0; border-radius: 999px; background: var(--mango); color: var(--ink); font: 700 17px var(--board); letter-spacing: .04em; text-transform: uppercase; padding: 8px 18px; cursor: pointer; }
+.s-add866 + .s-tabs { margin-left: 0; }
+.s-nophoto { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; border: 1px dashed rgba(57,24,15,.4); font-size: 16px; }
+.s-nophoto button { min-height: 40px; border-radius: 999px; border: 1px solid var(--ink); background: none; color: var(--ink); font: inherit; padding: 4px 14px; cursor: pointer; }
+.d-tick { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border: 2px solid rgba(57,24,15,.4); border-radius: 14px; font-size: 19px; line-height: 1.25; cursor: pointer; margin-top: 10px; }
+.d-tick input { width: 28px; height: 28px; flex: none; accent-color: #2F6E3B; } .d-tick:has(input:checked) { border-color: #2F6E3B; background: color-mix(in srgb, #3E8E4E 12%, #FFFCF6); }
+.s-team { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(57,24,15,.16); }
+@media (max-width: 520px) { .s-top .wrap { gap: 10px; min-height: 0; } .s-top .lbl { display: none; } .s-top .s-me { padding: 3px 9px; } .s-add866 { font-size: 15px; padding: 8px 14px; } .s-tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; scrollbar-width: none; } .s-tabs::-webkit-scrollbar { display: none; } .s-tabs > * { flex: none; } .s-stats { grid-template-columns: repeat(3, 1fr); } .s-stat { padding: 8px 8px 10px 0; } .s-stat + .s-stat { padding-left: 10px; } .s-stat:nth-child(4) { border-left: 0; padding-left: 0; } .s-stat .v { font-size: 25px; } main { padding-top: 14px; } }
+.s-tabs a { display: inline-block; border: 1px solid rgba(241,234,219,.5); color: var(--paper); border-radius: 999px; padding: 7px 16px; font-size: 15px; text-decoration: none; }
 </style>
 </head>
 <body>
 <div class="s-toast" id="toast" role="status"></div>
 <div class="s-proof" id="proofView" onclick="this.classList.remove('show')"><div><img id="proofImg" alt="payment screenshot"><p id="proofCap"></p></div></div>
-<div class="s-unlock" id="unlock"><div><p>tap anywhere to start.</p><small>this turns on the new-order chime.</small></div></div>
+<div class="s-unlock" id="unlock"><div><p>tap anywhere to start.</p><small>this turns on the new-order alarm. keep this page open, the phone charging and the volume up.</small></div></div>
 
 <section class="s-login" id="login" style="padding:0">
   <img src="/assets/img/logo.png" alt="0866°">
@@ -140,6 +165,7 @@ main { padding: 22px 0 60px; }
   <p class="s-err" id="lerr"></p>
 </section>
 
+<div class="d-alarm" id="alarm" role="alertdialog" aria-label="new order"></div>
 <div id="app" style="display:none">
   <header class="s-top">
     <div class="wrap">
@@ -147,9 +173,12 @@ main { padding: 22px 0 60px; }
       <span class="lbl">counter</span>
       <span class="s-live" id="live"><i></i><span>live</span></span>
       <span class="s-me" id="whoami"></span>
+      <button class="s-add866" id="newOrder">+ new order</button>
       <nav class="s-tabs">
         <button class="on" data-tab="orders">orders</button>
+        <button data-tab="spends">cash &amp; spends</button>
         <button data-tab="stock">sold out</button>
+        <a href="/order/books.html" data-admin>dashboard</a>
         <button data-tab="menu" data-admin>menu &amp; prices</button>
         <button data-tab="customers" data-admin>customers</button>
         <button data-tab="settings" data-admin>settings</button>
@@ -157,6 +186,7 @@ main { padding: 22px 0 60px; }
       </nav>
     </div>
   </header>
+  <div class="d-offline" id="offline" hidden>no connection. new orders can't ring on this phone until it's back.</div>
   <main>
     <div class="wrap">
       <section id="t-orders" style="padding:0">
@@ -170,6 +200,8 @@ main { padding: 22px 0 60px; }
         </div>
         <div class="s-grid" id="grid"></div>
       </section>
+
+      <section id="t-spends" style="display:none;padding:0;max-width:640px"><div id="spendsBox"></div></section>
 
       <section id="t-stock" style="display:none;padding:0;max-width:760px">
         <h2>sold out?</h2>
@@ -207,8 +239,15 @@ main { padding: 22px 0 60px; }
         <p class="quiet" style="font-size:15px">the free database has no automatic backups, so download your orders now and then.</p>
         <button class="btn ghost" id="exportCsv">download orders (last 30 days)</button>
 
+        <h3 style="margin-top:40px">team &amp; pins</h3>
+        <p class="quiet" style="font-size:15px">a manager can approve changes to paid orders, see the cash drawer and pay people back. they can't see the dashboard or prices.</p>
+        <div id="team"></div>
+        <button class="btn ghost" id="teamNew" style="margin-top:12px">add a person</button>
+
         <h3 style="margin-top:40px">this device</h3>
-        <div class="btn-row"><button class="btn ghost" id="test">test the chime</button><button class="btn ghost" id="logout">log out</button></div>
+        <label class="s-tog" style="margin-bottom:14px"><input type="checkbox" id="aloud"> read new orders aloud</label>
+        <div class="btn-row"><button class="btn ghost" id="test">test the alarm</button><button class="btn ghost" id="logout">log out</button></div>
+        <p class="quiet" style="margin-top:28px;font-size:15px">spends page for your own phones: <a class="textlink" href="/petty/">0866.in/petty</a></p>
         <p class="quiet" style="margin-top:28px;font-size:15px">customer page: <a class="textlink" href="/order/">0866.in/order</a></p>
       </section>
     </div>
@@ -217,6 +256,8 @@ main { padding: 22px 0 60px; }
 
 <script src="/data/arrivals.js"></script>
 <script src="/data/config.js"></script>
+<script src="/assets/desk.js"></script>
+<script src="/assets/spends.js"></script>
 <script>
 const SB_DIRECT = "https://bzdgzfepkgwizvhpvuwe.supabase.co";
 const SB = "/sb";   // database calls go through 0866.in, because some indian internet providers block supabase.co
@@ -234,22 +275,8 @@ async function rpc(fn, args){
 }
 function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2400); }
 
-let ROLE = null, PIN = ls.get("0866_pin"), orders = [], seen = null, filter = "active", timer, actx;
+let ME = "", spendsUi = null, ROLE = null, PIN = ls.get("0866_pin"), orders = [], seen = null, filter = "active", timer, offline = 0;
 
-function chime(){
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    [0, .18, .36].forEach((t, i) => {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = "triangle"; o.frequency.value = [880, 1175, 1568][i];
-      g.gain.setValueAtTime(.0001, actx.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(.5, actx.currentTime + t + .02);
-      g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + t + .25);
-      o.connect(g).connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .3);
-    });
-  } catch {}
-  if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
-}
 async function keepAwake(){ try { await navigator.wakeLock.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && PIN) { keepAwake(); refresh(); } });
 
@@ -258,7 +285,7 @@ async function login(pin, silent){
   try {
     const who = await rpc("staff_role", { p_pin: pin });
     if (!who) { $("#lerr").textContent = "that pin isn't right."; ls.del("0866_pin"); PIN = null; return false; }
-    PIN = pin; ROLE = who.role; ls.set("0866_pin", pin);
+    PIN = pin; ROLE = who.role; ME = who.label; ls.set("0866_pin", pin);
     $("#whoami").textContent = who.label;
     document.querySelectorAll("[data-admin]").forEach(b => b.style.display = ROLE === "admin" ? "" : "none");
     $("#login").style.display = "none"; $("#app").style.display = "";
@@ -267,7 +294,7 @@ async function login(pin, silent){
     return true;
   } catch (e) { $("#lerr").textContent = e.message; return false; }
 }
-$("#go").onclick = () => { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); login($("#pin").value.trim()); };
+$("#go").onclick = () => { Desk.Alarm.unlock(); login($("#pin").value.trim()); };
 $("#pin").addEventListener("keydown", e => { if (e.key === "Enter") $("#go").click(); });
 function logout(){ clearInterval(timer); ls.del("0866_pin"); PIN = null; location.reload(); }
 $("#logout").onclick = logout;
@@ -275,10 +302,11 @@ $("#logout2").onclick = () => { if (confirm("log out of this device?")) logout()
 
 document.querySelectorAll(".s-tabs button[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll(".s-tabs button[data-tab]").forEach(x => x.classList.toggle("on", x === b));
-  ["orders", "stock", "menu", "customers", "settings"].forEach(t => $("#t-" + t).style.display = t === b.dataset.tab ? "" : "none");
+  ["orders", "spends", "stock", "menu", "customers", "settings"].forEach(t => $("#t-" + t).style.display = t === b.dataset.tab ? "" : "none");
   if (b.dataset.tab === "menu") loadMenu();
   if (b.dataset.tab === "stock") loadStock();
-  if (b.dataset.tab === "settings") loadNotify();
+  if (b.dataset.tab === "settings") { loadNotify(); loadTeam(); }
+  if (b.dataset.tab === "spends") { if (spendsUi) spendsUi.load(); else spendsUi = Spends.mount($("#spendsBox"), { pin: () => PIN, role: ROLE, label: ME, drawer: true }); }
   if (b.dataset.tab === "customers") setTimeout(() => $("#cq").focus(), 50);
 });
 document.querySelectorAll("#filters button").forEach(b => b.onclick = () => {
@@ -290,15 +318,35 @@ async function refresh(){
   try {
     orders = await rpc("staff_orders", { p_pin: PIN, p_days: 1 });
     $("#live").classList.remove("off"); $("#live").lastElementChild.textContent = "live";
-    const ids = new Set(orders.map(o => o.id));
-    if (seen) { const fresh = orders.filter(o => !seen.has(o.id));
-      if (fresh.length) { chime(); toast(`new order ${pad(fresh[0].order_no)} · ${fresh[0].customer_name.toLowerCase()}`); document.title = "new order — 0866°"; setTimeout(() => document.title = "counter — 0866°", 6000); } }
-    seen = ids; render();
+    offline = 0; $("#offline").hidden = true;
+    render(); ring();
   } catch (e) {
     if (/wrong pin/.test(e.message)) { logout(); return; }
     $("#live").classList.add("off"); $("#live").lastElementChild.textContent = "reconnecting…";
+    if (++offline >= 5) { $("#offline").hidden = false; if (offline % 15 === 5 && !Desk.Alarm.on) Desk.Alarm.once("no connection. please check the internet."); }
   }
 }
+/* new orders ring, flash and are read out until someone taps accept. it's saved, so every counter phone stops together */
+const line = i => [...(i.options || []).filter(x => !x.startsWith("beans:")), ...(i.addons || []).filter(x => x === "iced"), kname(i)].join(" ") + (i.size ? ", size " + i.size : "") + ((i.addons || []).some(x => x !== "iced") ? ", with " + i.addons.filter(x => x !== "iced").join(" and ") : "") + (i.options || []).filter(x => x.startsWith("beans:")).map(x => ", " + x.replace(/\(.*\)/, "").replace(":", "")).join("");
+function ring(){
+  const q = orders.filter(o => o.status === "new" && !o.accepted_at && Date.now() - new Date(o.created_at) < 3 * 3600e3).reverse(), box = $("#alarm");
+  if (!q.length) { if (box.classList.contains("on")) { box.classList.remove("on"); Desk.Alarm.stop(); document.title = "counter — 0866°"; } return; }
+  const o = q[0];
+  if (box.dataset.k !== o.id + q.length || !box.classList.contains("on")) {
+    box.dataset.k = o.id + q.length;
+    box.innerHTML = `<p class="k">new order${q.length > 1 ? ` · ${q.length - 1} more waiting` : ""}</p><div class="no">${pad(o.order_no)}</div><p class="who">${esc(o.customer_name)}</p>
+      <ul>${o.items.map(i => `<li><span>${esc(kname(i))}${i.size ? ` · ${esc(i.size)}` : ""}${[...(i.options || []), ...(i.addons || []).map(x => "+ " + x)].map(x => `<small>${esc(x)}</small>`).join("")}</span><b>× ${i.qty}</b></li>`).join("")}${o.note ? `<li><i>“${esc(o.note)}”</i></li>` : ""}</ul>
+      <p class="pay">${kind(o)} · ${rs(o.total)}</p><button class="ok" data-accept="${o.id}">accept order</button>`;
+    box.classList.add("on"); document.title = "NEW ORDER — 0866°";
+    const said = `new order. number ${o.order_no}, for ${o.customer_name.replace(/[^\p{L}\p{N} ]/gu, "")}. ${o.items.map(i => i.qty + " " + line(i)).join(". ")}. ${o.payment_method === "upi" ? "u p i" : "cash"}. total ${o.total} rupees.`;
+    Desk.Alarm.stop(); Desk.Alarm.start(said);
+  }
+}
+$("#alarm").onclick = async e => {
+  const b = e.target.closest("[data-accept]"); if (!b) return;
+  const o = orders.find(x => x.id === b.dataset.accept); o.accepted_at = new Date().toISOString(); ring(); render();
+  for (let i = 0; i < 3; i++) { try { await rpc("staff_accept", { p_pin: PIN, p_id: o.id }); return; } catch (err) { if (i === 2) toast("couldn't save: " + err.message); else await new Promise(r => setTimeout(r, 1200)); } }
+};
 /* kitchen names: staff see the plain name ("milk chocolate waffle"), not the menu name ("milk run") */
 let KN = {};
 const kname = i => KN[i.id] || i.name;
@@ -307,15 +355,19 @@ async function loadKN(){ try { setKN(await rpc("staff_menu", { p_pin: PIN })); r
 function ago(ts){ const s = (Date.now() - new Date(ts)) / 1000; if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + " min ago"; return new Date(ts).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }).toLowerCase(); }
 const NEXT = { new: ["preparing", "start making"], preparing: ["ready", "mark ready"], ready: ["done", "picked up"] };
 const LABEL = { new: "new", preparing: "making", ready: "ready", done: "picked up", cancelled: "cancelled" };
+const got = o => o.paid_upi + o.paid_cash;
+const due = o => o.unpaid_reason === "on the house" ? 0 : Math.max(0, o.total - got(o));
+const open866 = o => ["new", "preparing", "ready"].includes(o.status);
+const kind = o => o.method_set === false ? "pays later" : o.payment_method;
+const howPaid = o => [o.paid_upi ? `upi ${rs(o.paid_upi)}` : "", o.paid_cash ? `cash ${rs(o.paid_cash)}` : ""].filter(Boolean).join(" + ");
 function render(){
-  const live = orders.filter(o => o.status !== "cancelled"), paid = live.filter(o => o.payment_status === "paid");
-  const sum = a => a.reduce((t, o) => t + o.total, 0);
-  $("#stats").innerHTML = [["orders today", live.length], ["collected", rs(sum(paid))], ["upi", rs(sum(paid.filter(o => o.payment_method === "upi")))],
-    ["cash", rs(sum(paid.filter(o => o.payment_method === "cash")))], ["unpaid", rs(sum(live.filter(o => o.payment_status !== "paid")))]]
+  const live = orders.filter(o => o.status !== "cancelled"), sum = f => live.reduce((t, o) => t + f(o), 0);
+  $("#stats").innerHTML = [["orders", live.length], ["collected", rs(sum(o => o.paid_upi + o.paid_cash))], ["upi", rs(sum(o => o.paid_upi))],
+    ["cash", rs(sum(o => o.paid_cash))], ["unpaid", rs(sum(due))]]
     .map(([k, v]) => `<div class="s-stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
   let list = orders;
   if (filter === "active") list = orders.filter(o => ["new", "preparing", "ready"].includes(o.status)).reverse();
-  if (filter === "unpaid") list = orders.filter(o => o.payment_status !== "paid" && o.status !== "cancelled");
+  if (filter === "unpaid") list = orders.filter(o => due(o) > 0 && o.status !== "cancelled");
   if (filter === "done") list = orders.filter(o => ["done", "cancelled"].includes(o.status));
   if (filter === "edited") list = orders.filter(o => o.edited);
   $("#grid").innerHTML = list.map(o => `
@@ -324,55 +376,158 @@ function render(){
         <div><div class="s-no">${pad(o.order_no)}</div><div class="s-who">${esc(o.customer_name)}</div><span class="s-st">${LABEL[o.status]}</span>${o.receipt_no ? `<div class="s-rno">${esc(o.receipt_no)}</div>` : ""}</div>
         <div class="s-ago">${ago(o.created_at)}</div>
       </div>
-      <ul class="s-items">${o.items.map((i, idx) => `<li><span>${esc(kname(i))}${i.size ? ` · <b style="font-size:inherit;text-transform:uppercase">${esc(i.size)}</b>` : ""}${(i.options || []).map(x => `<span class="s-opt">${esc(x)}</span>`).join("")}${(i.addons || []).map(x => `<span class="s-add">+ ${esc(x)}</span>`).join("")}</span>
-        <span class="s-qty"><b>× ${i.qty}</b>${["new", "preparing", "ready"].includes(o.status) && !(o.items.length === 1 && i.qty === 1) ? `<button class="s-minus" data-adj="${o.id}" data-idx="${idx}" data-qty="${i.qty}" title="remove one" aria-label="remove one ${esc(kname(i))}">−1</button>` : ""}</span></li>`).join("")}</ul>
+      <ul class="s-items">${o.items.map((i, idx) => `<li><span>${esc(kname(i))}${i.size ? ` · <b style="font-size:inherit;text-transform:uppercase">${esc(i.size)}</b>` : ""}${(i.options || []).map(x => `<span class="s-opt">${esc(x)}</span>`).join("")}${(i.addons || []).map(x => `<span class="s-add">+ ${esc(x)}</span>`).join("")}${i.added ? `<span class="s-new">added</span>` : ""}</span>
+        <span class="s-qty"><b>× ${i.qty}</b>${open866(o) && !(o.items.length === 1 && i.qty === 1) ? `<button class="s-minus" data-adj="${o.id}" data-idx="${idx}" title="remove one" aria-label="remove one ${esc(kname(i))}">−1</button>` : ""}</span></li>`).join("")}</ul>
       ${o.edited ? `<div class="s-edited">${o.status === "cancelled" ? "cancelled" : "changed at the counter"}${o.original_total != null && o.original_total !== o.total ? ` · was ${rs(o.original_total)}` : ""}</div>` : ""}
       ${ROLE === "admin" && (o.changes || []).length ? `<ul class="s-log">${o.changes.map(c => `<li><b>${new Date(c.at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }).toLowerCase()} · ${esc(c.by)}</b> ${esc(c.action)}: ${esc(c.detail)}${c.old_total !== c.new_total ? ` <span>(${rs(c.old_total)} → ${rs(c.new_total)})</span>` : ""}</li>`).join("")}</ul>` : ""}
       ${o.note ? `<div class="s-note">${esc(o.note)}</div>` : ""}
       <div class="s-pay">
-        <div><div class="s-amt">${rs(o.total)}</div><div class="s-pm">${o.payment_method}</div></div>
-        ${o.payment_status === "paid" ? `<span class="s-paid">paid${o.paid_by ? " · " + esc(o.paid_by) : ""}</span>` : (o.status === "cancelled" ? "" : `<button class="btn s-markpaid" data-pay="${o.id}">mark paid</button>`)}
+        <div><div class="s-amt">${rs(o.total)}</div><div class="s-pm">${got(o) ? howPaid(o) : kind(o)}</div></div>
+        ${o.payment_status === "paid" ? `<span class="s-paid">paid${o.paid_by ? " · " + esc(o.paid_by) : ""}</span>` : o.unpaid_reason && o.status === "done" ? `<span class="s-house">${esc(o.unpaid_reason)}</span>` : ""}
       </div>
+      ${got(o) > 0 && due(o) > 0 && o.status !== "cancelled" ? `<div class="s-due">collect <b>${rs(due(o))}</b> more</div>` : ""}
+      ${due(o) > 0 && o.status !== "cancelled" ? `<div class="s-two"><button class="d-b ${kind(o) !== "cash" ? "go" : ""}" data-got="upi" data-o="${o.id}">upi ${rs(due(o))}<small>received</small></button><button class="d-b ${kind(o) !== "upi" ? "go" : ""}" data-got="cash" data-o="${o.id}">cash ${rs(due(o))}<small>received</small></button></div>` : ""}
+      ${o.paid_upi > 0 && o.status !== "cancelled" ? (o.upi_photo ? `<div class="s-rno">upi photo taken ✓${o.upi_ref4 ? ` · ref …${esc(o.upi_ref4)}` : ""}</div>` : `<div class="s-nophoto"><span>no photo of the upi screen${o.upi_ref4 ? ` · ref …${esc(o.upi_ref4)}` : ""}</span><button data-photo="${o.id}">photo taken</button></div>`) : ""}
       ${utrBox(o)}
       ${o.phone && o.status !== "cancelled" ? `<a class="btn ghost s-wa${thanked(o.id) ? " sent" : ""}" data-thank="${o.id}" target="_blank" rel="noopener" href="${waThanks(o)}">${thanked(o.id) ? "thank-you sent ✓ (send again)" : "send thank-you on whatsapp"}</a>` : ""}
       ${NEXT[o.status] ? `<button class="btn s-next" data-st="${o.id}" data-to="${NEXT[o.status][0]}">${NEXT[o.status][1]} →</button>` : ""}
       <div class="s-foot">
-        ${o.payment_status === "paid" && o.status !== "cancelled" ? `<button data-unpay="${o.id}">undo paid</button>` : "<span></span>"}
-        ${["new", "preparing", "ready"].includes(o.status) ? `<button data-cancel="${o.id}">cancel order</button>` : (o.status === "done" ? `<button data-st="${o.id}" data-to="ready">move back</button>` : "")}
+        ${o.status !== "cancelled" ? `<button data-more="${o.id}">add items</button><button data-change="${o.id}">change payment</button>` : ""}
+        ${open866(o) ? `<button data-cancel="${o.id}">cancel order</button>` : (o.status === "done" ? `<button data-st="${o.id}" data-to="ready">move back</button>` : "")}
       </div>
     </article>`).join("") || `<div class="s-empty"><p>${filter === "active" ? "all quiet. waiting for the next one." : "nothing here yet."}</p></div>`;
 }
-async function act(id, st, ps, el){
+async function act(id, st, el){
   if (el) el.disabled = true;
-  const o = orders.find(x => x.id === id); if (o) { if (st) o.status = st; if (ps) o.payment_status = ps; render(); }
-  try { await rpc("staff_update_order", { p_pin: PIN, p_id: id, p_status: st, p_payment_status: ps }); }
-  catch (e) { toast("couldn't save: " + e.message); }
+  const o = orders.find(x => x.id === id); if (o && st) { o.status = st; render(); }
+  try { await rpc("staff_update_order", { p_pin: PIN, p_id: id, p_status: st }); } catch (e) { toast("couldn't save: " + e.message); }
   refresh();
 }
+const byId = id => orders.find(x => x.id === id);
+const { sheet } = Desk;
+const pinBox = o => ROLE === "staff" && got(o) > 0 ? `<label class="d-l" for="mgr">manager pin (this order is already paid)</label><input class="d-in" id="mgr" type="password" inputmode="numeric" autocomplete="off">` : "";
+const pinOf = b => { const m = b.querySelector("#mgr"); return m ? m.value.trim() : null; };
+async function pay(o, upi, cash, approver, proof = {}){ const r = await rpc("staff_pay", { p_pin: PIN, p_id: o.id, p_upi: upi, p_cash: cash, p_approver: approver || null, p_photo: proof.photo ?? null, p_ref4: proof.ref4 || null }); await refresh(); return r; }
+/* upi: staff photograph the customer's screen on the counter phone. we only store the tick, and the last 4 digits if they type them */
+const proofBox = on => `<label class="d-tick"><input type="checkbox" id="pf" ${on ? "checked" : ""}> we took a photo of their payment screen</label><label class="d-l" for="p4">last 4 digits of the upi reference number (optional, makes the bank check exact)</label><input class="d-in" id="p4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4321">`;
+const proofOf = b => ({ photo: b.querySelector("#pf").checked, ref4: b.querySelector("#p4").value.trim() });
+function upiIn(o, then){
+  const d = due(o), b = sheet(`upi ${rs(d)}`, `order ${pad(o.order_no)} · ${esc(o.customer_name)}. check the amount and today's time on their screen.`, `${proofBox(false)}<div class="d-big"><button class="d-b go" data-ok>upi ${rs(d)} received</button></div>`);
+  b.querySelector("[data-ok]").onclick = e => b.run(e.target, async () => { await pay(o, o.paid_upi + d, o.paid_cash, null, proofOf(b)); if (then) await then(); toast(`upi ${rs(d)} received`); });
+}
+async function finish(o, reason){ await rpc("staff_finish", { p_pin: PIN, p_id: o.id, p_reason: reason || null }); await refresh(); }
+const go = (o, to) => to === "done" ? finish(o) : rpc("staff_update_order", { p_pin: PIN, p_id: o.id, p_status: to }).then(refresh);
+
+/* moving an unpaid order along: ask how it was paid, so it's never skipped */
+function askPaid(o, to){
+  const d = due(o), b = sheet(`order ${pad(o.order_no)}: paid?`, `${esc(o.customer_name)} owes <b>${rs(d)}</b>.`, `
+    <div class="d-big two"><button class="d-b go" data-v="upi">upi ${rs(d)}<small>received</small></button><button class="d-b go" data-v="cash">cash ${rs(d)}<small>received</small></button></div>
+    <div class="d-big"><button class="d-b soft" data-v="split">part upi, part cash</button>
+    ${to === "done" ? `<button class="d-b soft" data-v="on the house">on the house (free)</button><button class="d-b soft warn" data-v="not paid">they left without paying</button>` : `<button class="d-b soft" data-v="later">not yet. start making it anyway</button>`}</div>`);
+  b.querySelectorAll("[data-v]").forEach(k => k.onclick = () => {
+    const v = k.dataset.v;
+    if (v === "split") { b.close(); changePay(o, to); return; }
+    if (v === "upi") { b.close(); upiIn(o, () => go(o, to)); return; }
+    b.run(k, async () => {
+      if (v === "cash") await pay(o, o.paid_upi, o.paid_cash + d);
+      if (v === "on the house" || v === "not paid") await finish(o, v); else await go(o, to);
+    });
+  });
+}
+/* upi instead of cash, or a bit of both */
+function changePay(o, to){
+  const paid = got(o) > 0, b = sheet(paid ? "change payment" : "payment", `order ${pad(o.order_no)} · total <b>${rs(o.total)}</b>`, `
+    ${paid ? "" : `<span class="d-l">they'll pay by</span><div data-m></div>`}
+    <span class="d-l">money received so far</span>
+    <div class="d-big two"><div><label class="d-l" for="cU">upi ₹</label><input class="d-in d-money" id="cU" inputmode="numeric" value="${o.paid_upi || ""}" placeholder="0"></div><div><label class="d-l" for="cC">cash ₹</label><input class="d-in d-money" id="cC" inputmode="numeric" value="${o.paid_cash || ""}" placeholder="0"></div></div>
+    <div class="d-chips"><button data-all="u">all upi</button><button data-all="c">all cash</button></div>${proofBox(o.upi_photo)}${pinBox(o)}<div class="d-big"><button class="d-b dark" data-ok>save</button></div>`);
+  const U = b.querySelector("#cU"), C = b.querySelector("#cC");
+  if (!paid) Desk.chips(b.querySelector("[data-m]"), ["upi", "cash"], o.method_set === false ? null : o.payment_method === "cash" ? "cash" : "upi", m => rpc("staff_set_method", { p_pin: PIN, p_id: o.id, p_method: m }).then(() => { toast(`changed to ${m}`); refresh(); }).catch(e => b.err(e.message)));
+  b.querySelectorAll("[data-all]").forEach(k => k.onclick = () => { U.value = k.dataset.all === "u" ? o.total : 0; C.value = k.dataset.all === "c" ? o.total : 0; });
+  b.querySelector("[data-ok]").onclick = e => b.run(e.target, async () => { const r = await pay(o, parseInt(U.value) || 0, parseInt(C.value) || 0, pinOf(b), proofOf(b)); if (to && !r.due) await go(o, to); toast(r.due ? `saved. ${rs(r.due)} still to collect` : "saved"); });
+}
+const refundBox = n => n > 0 ? `<span class="d-l">give back ${rs(n)} by</span><div data-rf></div>` : "";
+function removeOne(o, idx){
+  const it = o.items[idx], back = Math.max(0, got(o) - (o.total - it.price));
+  const b = sheet(`remove one ${kname(it)}?`, `the total drops by ${rs(it.price)}.`, `<label class="d-l" for="why">why? (optional)</label><input class="d-in" id="why" maxlength="120" placeholder="ordered twice by mistake">${refundBox(back)}${back ? pinBox(o) : ""}<div class="d-big"><button class="d-b dark" data-ok>remove it</button></div>`);
+  const rf = back ? Desk.chips(b.querySelector("[data-rf]"), ["cash", "upi"], "cash") : null;
+  b.querySelector("[data-ok]").onclick = e => b.run(e.target, async () => { const r = await rpc("staff_remove_item", { p_pin: PIN, p_id: o.id, p_index: idx, p_reason: b.querySelector("#why").value, p_refund: rf && rf.get(), p_approver: pinOf(b) }); toast(`order ${pad(o.order_no)} is now ${rs(r.total)}${r.back ? `. give back ${rs(r.back)}` : ""}`); refresh(); });
+}
+function cancelIt(o){
+  const b = sheet(`cancel order ${pad(o.order_no)}?`, esc(o.customer_name), `<label class="d-l" for="why">why? (optional)</label><input class="d-in" id="why" maxlength="120">${refundBox(got(o))}${pinBox(o)}<div class="d-big"><button class="d-b warn" data-ok>cancel the order</button></div>`);
+  const rf = got(o) > 0 ? Desk.chips(b.querySelector("[data-rf]"), ["cash", "upi"], o.paid_upi >= o.paid_cash ? "upi" : "cash") : null;
+  b.querySelector("[data-ok]").onclick = e => b.run(e.target, async () => { await rpc("staff_cancel", { p_pin: PIN, p_id: o.id, p_reason: b.querySelector("#why").value, p_refund: rf && rf.get(), p_approver: pinOf(b) }); toast("order cancelled"); refresh(); });
+}
+/* the menu picker. used to add to an order and to type in walk-ins. prices come from the menu on the server */
+const SECTIONS = [["coffee", "coffee"], ["holiday", "christmas"], ["brew", "slow bar"], ["food", "waffles & food"], ["merch", "merch"]];
+async function picker({ title, sub, top = "", base = 0, label, save }){
+  const b = sheet(title, sub, `${top}<input class="d-in" id="pq" placeholder="search the menu" autocomplete="off"><div id="ps" style="margin-top:10px"></div><div id="pl"><p class="quiet" style="padding:20px 0">loading the menu…</p></div><div class="pk-bar"><div class="quiet" id="pn" style="font-size:16px;line-height:1.35;margin-bottom:8px"></div><button class="d-b dark" data-ok style="width:100%" disabled>nothing picked yet</button></div>`);
+  let menu, beans; try { menu = (await rpc("staff_menu", { p_pin: PIN })).filter(m => m.available); const r = await fetch(`${SB}/rest/v1/bean_stock?select=origin,sold_out,premium`, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } }); beans = Object.fromEntries((r.ok ? await r.json() : []).map(x => [x.origin, x])); } catch (e) { b.err(e.message); return; }
+  const board = ((window.ARRIVALS || {}).beans || []).filter(x => x.origin && !(beans[x.origin] || {}).sold_out);
+  const secOf = m => SECTIONS.some(x => x[0] === m.category) ? m.category : "coffee";
+  let sec = "coffee", nid = 0; const L = [];   // one line per drink as ordered, so "one hot, one iced" works
+  const has = (m, k) => (m.choices || []).some(c => c.key === k);
+  const fresh = m => ({ n: ++nid, m, q: 1, add: new Set(), size: (m.sizes || []).find(z => !(m.sold_out_sizes || []).includes(z)), temp: has(m, "temp") ? "iced" : null, bean: (board[0] || {}).origin });
+  const price = x => x.m.price + (x.m.addons || []).filter(a => x.add.has(a.key)).reduce((t, a) => t + a.price, 0) + (has(x.m, "bean") ? (beans[x.bean] || {}).premium || 0 : 0);
+  const opts = m => (m.sizes || []).length || (m.choices || []).length || (m.addons || []).length;
+  const chip = (x, k, v, t, on) => `<button data-k="${k}" data-v="${esc(v)}" data-n="${x.n}" aria-pressed="${on}">${esc(t)}</button>`;
+  Desk.chips(b.querySelector("#ps"), SECTIONS.filter(x => menu.some(m => secOf(m) === x[0])).map(x => ({ v: x[0], t: x[1] })), sec, v => { sec = v; b.querySelector("#pq").value = ""; draw(); });
+  function draw(){
+    const q = b.querySelector("#pq").value.trim().toLowerCase(), list = menu.filter(m => q ? (m.name + " " + (m.kitchen_name || "")).toLowerCase().includes(q) : secOf(m) === sec);
+    b.querySelector("#pl").innerHTML = list.map(m => { const mine = L.filter(x => x.m === m); return `<div class="pk"><div class="pk-row"><p>${esc(m.name)}<br><small>${m.kitchen_name && m.kitchen_name !== m.name ? esc(m.kitchen_name) + " · " : ""}${rs(m.price)}</small></p><div class="pk-q">${mine.length ? "" : `<button data-new="${m.id}" aria-label="add ${esc(m.name)}">+</button>`}</div></div>
+      ${mine.map(x => `<div class="pk-row" style="margin-top:8px"><small>${rs(price(x))} each</small><div class="pk-q"><button data-q="-1" data-n="${x.n}" aria-label="one less">−</button><b>${x.q}</b><button data-q="1" data-n="${x.n}" aria-label="one more">+</button></div></div>
+      ${opts(m) ? `<div class="d-chips">${(m.sizes || []).map(z => (m.sold_out_sizes || []).includes(z) ? "" : chip(x, "size", z, z, x.size === z)).join("")}${has(m, "temp") ? ["hot", "iced"].map(z => chip(x, "temp", z, z, x.temp === z)).join("") : ""}${has(m, "bean") ? board.map(z => chip(x, "bean", z.origin, z.origin.toLowerCase(), x.bean === z.origin)).join("") : ""}${(m.addons || []).map(a => chip(x, "add", a.key, `+ ${a.label}${a.price ? " " + rs(a.price) : ""}`, x.add.has(a.key))).join("")}</div>` : ""}`).join("")}
+      ${mine.length && opts(m) ? `<button data-new="${m.id}" style="border:0;background:none;font:inherit;font-size:16px;text-decoration:underline;color:var(--ink-soft);padding:8px 0;cursor:pointer">+ another ${esc(m.name)}, made differently</button>` : ""}</div>`; }).join("") || `<p class="quiet" style="padding:20px 0">nothing by that name.</p>`;
+    const t = L.reduce((n, x) => n + price(x) * x.q, 0), ok = b.querySelector("[data-ok]"); ok.disabled = !t; ok.textContent = t ? label(t) : "nothing picked yet";
+    b.querySelector("#pn").textContent = L.map(x => `${x.q} × ${x.m.name}`).join(", ");
+  }
+  b.querySelector("#pq").oninput = draw; draw();
+  b.querySelector("#pl").onclick = e => { const k = e.target.closest("button"); if (!k) return; const d = k.dataset;
+    if (d.new) L.push(fresh(menu.find(m => m.id === d.new)));
+    else { const x = L.find(z => z.n === +d.n); if (d.q) { x.q = Math.min(20, x.q + +d.q); if (x.q < 1) L.splice(L.indexOf(x), 1); } else if (d.k === "add") x.add.has(d.v) ? x.add.delete(d.v) : x.add.add(d.v); else x[d.k] = d.v; } draw(); };
+  b.querySelector("[data-ok]").onclick = e => b.run(e.target, () => save(L.map(x => ({ id: x.m.id, qty: x.q, size: (x.m.sizes || []).length ? x.size : undefined, addons: [...x.add], choices: (x.m.choices || []).length ? { temp: x.temp, bean: x.bean, bean_name: (board.find(z => z.origin === x.bean) || {}).name || x.bean } : undefined })), b));
+}
+const addItems = o => picker({ title: `add to order ${pad(o.order_no)}`, sub: `${esc(o.customer_name)} · now ${rs(o.total)}`, label: t => `add ${rs(t)} · new total ${rs(o.total + t)}`,
+  save: async items => { const r = await rpc("staff_add_items", { p_pin: PIN, p_id: o.id, p_items: items }); toast(`added. collect ${rs(r.due)}`); refresh(); } });
+/* someone ordering at the counter from the paper menu */
+$("#newOrder").onclick = () => picker({ title: "new order", sub: "for anyone ordering at the counter. mark it paid later, when they pay.",
+  top: `<label class="d-l" for="wn">name to call out</label><input class="d-in" id="wn" maxlength="40" autocomplete="off" placeholder="walk-in">
+    <details style="margin:10px 0 14px"><summary style="cursor:pointer;font-size:16px;color:var(--ink-soft);padding:8px 0">note, phone, monthly letter</summary><label class="d-l" for="wt">note</label><input class="d-in" id="wt" maxlength="200" autocomplete="off" placeholder="less sweet"><label class="d-l" for="wp">whatsapp number</label><input class="d-in" id="wp" type="tel" inputmode="tel" maxlength="16" autocomplete="off"><label class="d-l" for="we">email, if they want our monthly letter</label><input class="d-in" id="we" type="email" inputmode="email" maxlength="120" autocomplete="off"></details>`,
+  label: t => `place order · ${rs(t)}`,
+  save: async (items, b) => { const v = i => b.querySelector(i).value.trim(), mail = v("#we"); if (mail && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(mail)) throw new Error("that email doesn't look right");
+    const r = await rpc("staff_new_order", { p_pin: PIN, p_name: v("#wn"), p_items: items, p_note: v("#wt"), p_phone: v("#wp") || null });
+    if (mail) rpc("letter_join", { p_email: mail, p_name: v("#wn"), p_source: "counter" }).catch(() => toast("order saved, but the email didn't save"));
+    toast(`order ${pad(r.order_no)} is in · ${rs(r.total)}`); $(".s-tabs [data-tab=orders]").click(); $('#filters [data-f="active"]').click(); refresh(); } });
 document.addEventListener("click", e => {
-  const t = e.target.closest("button"); if (!t) return;
-  if (t.dataset.pay) { const o = orders.find(x => x.id === t.dataset.pay);
-    if (o && o.payment_method === "upi" && !confirm(`mark order ${pad(o.order_no)} paid?\n\nonly if ₹${o.total} has arrived in phonepe${o.utr ? " with utr " + o.utr : ""}. never go by a screenshot.`)) return;
-    act(t.dataset.pay, null, "paid", t); }
-  if (t.dataset.unpay && confirm("mark this order as not paid?")) act(t.dataset.unpay, null, "pending", t);
-  if (t.dataset.st) { const o = orders.find(x => x.id === t.dataset.st);
-    if (o && t.dataset.to === "preparing" && o.payment_status !== "paid" && !confirm(`order ${pad(o.order_no)} isn't paid yet.\n\nstart making it anyway?`)) return;
-    act(t.dataset.st, t.dataset.to, null, t); }
-  if (t.dataset.adj) { const o = orders.find(x => x.id === t.dataset.adj), idx = +t.dataset.idx, q = +t.dataset.qty, it = o && o.items[idx];
-    if (!it) return;
-    const reason = prompt(`remove one ${kname(it)} from order ${pad(o.order_no)}?\nthe total drops by ₹${it.price}.\n\nreason (e.g. ordered twice by mistake):`, "");
-    if (reason === null) return;
-    t.disabled = true;
-    rpc("staff_adjust_item", { p_pin: PIN, p_id: o.id, p_index: idx, p_new_qty: q - 1, p_reason: reason })
-      .then(r => { toast(`order ${pad(o.order_no)} is now ${rs(r.total)}${o.payment_status === "paid" ? `. refund ₹${it.price} to the customer` : ""}`); refresh(); })
-      .catch(err => { toast(err.message); t.disabled = false; }); }
-  if (t.dataset.cancel && confirm("cancel this order?")) act(t.dataset.cancel, "cancelled", null, t);
+  const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
+  if (d.got === "upi") upiIn(byId(d.o));
+  if (d.photo) { t.disabled = true; rpc("staff_upi_proof", { p_pin: PIN, p_id: d.photo, p_photo: true }).then(refresh).catch(err => { toast(err.message); t.disabled = false; }); }
+  if (d.got === "cash") { const o = byId(d.o), n = due(o); t.disabled = true; pay(o, o.paid_upi, o.paid_cash + n).then(() => toast(`cash ${rs(n)} received`)).catch(err => { toast(err.message); t.disabled = false; }); }
+  if (d.st) { const o = byId(d.st); if (!o) return;
+    if (due(o) > 0 && ((d.to === "preparing" && o.status === "new" && !got(o)) || d.to === "done")) askPaid(o, d.to);
+    else if (d.to === "done") { t.disabled = true; finish(o, o.unpaid_reason).catch(err => { toast(err.message); refresh(); }); }
+    else act(d.st, d.to, t); }
+  if (d.adj) removeOne(byId(d.adj), +d.idx);
+  if (d.cancel) cancelIt(byId(d.cancel));
+  if (d.change) changePay(byId(d.change));
+  if (d.more) addItems(byId(d.more));
 });
+/* team */
+let team = [];
+async function loadTeam(){ try { team = await rpc("team_list", { p_pin: PIN }); $("#team").innerHTML = team.map((m, i) => `<div class="s-team"><div><b>${esc(m.label)}</b><br><small class="quiet">${m.role}${m.active ? "" : " · switched off"}</small></div><button class="btn ghost" data-person="${i}">change</button></div>`).join(""); } catch (e) { $("#team").textContent = e.message; } }
+function person(m){
+  const n = m || { id: null, label: "", role: "staff", active: true }, b = sheet(m ? m.label : "add a person", "", `<label class="d-l" for="tn">name</label><input class="d-in" id="tn" maxlength="30" value="${esc(n.label)}">${n.role === "admin" ? "" : `<span class="d-l">they are</span><div data-r></div>${m ? `<span class="d-l">their pin</span><div data-a></div>` : ""}`}<label class="d-l" for="tp">${m ? "new pin (leave blank to keep the old one)" : "pin, 6 digits or more"}</label><input class="d-in" id="tp" inputmode="numeric" autocomplete="off" maxlength="10"><div class="d-big"><button class="d-b dark" data-ok>save</button></div>`);
+  const r = n.role === "admin" ? null : Desk.chips(b.querySelector("[data-r]"), ["staff", "manager"], n.role), a = b.querySelector("[data-a]") ? Desk.chips(b.querySelector("[data-a]"), [{ v: true, t: "works" }, { v: false, t: "switched off" }], n.active) : null;
+  b.querySelector("[data-ok]").onclick = e => b.run(e.target, async () => { const np = b.querySelector("#tp").value.trim(); await rpc("team_save", { p_pin: PIN, p_id: n.id, p_label: b.querySelector("#tn").value, p_manager: !!r && r.get() === "manager", p_active: a ? a.get() : true, p_new_pin: np || null });
+    if (np && n.label === ME) { PIN = np; ls.set("0866_pin", np); } toast("saved"); loadTeam(); });
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-person]"); if (b) person(team[+b.dataset.person]); });
+$("#teamNew").onclick = () => person(null);
 setInterval(() => { if ($("#t-orders").style.display !== "none") render(); }, 30000);
 
 function waThanks(o){
   const items = o.items.map(i => `${i.qty} × ${i.name}${i.size ? " (" + i.size + ")" : ""}${(i.options || []).map(x => " · " + x).join("")}${(i.addons || []).map(x => " + " + x).join("")}`).join("\n");
-  const t = `hi ${o.customer_name}! thank you for ordering at 0866° ☕\n\norder ${pad(o.order_no)} · receipt ${o.receipt_no || ""}\n${items}\ntotal ₹${o.total} · ${o.payment_status === "paid" ? "paid ✓" : o.payment_method}\n\nwe'll call your number when it's ready. see you at the counter.${(window.SITE || {}).season === "christmas" ? "\nmerry christmas! 🎄" : ""}\n— 0866°, vijayawada`;
+  const t = `hi ${o.customer_name}! thank you for ordering at 0866° ☕\n\norder ${pad(o.order_no)} · receipt ${o.receipt_no || ""}\n${items}\ntotal ₹${o.total} · ${o.payment_status === "paid" ? "paid ✓" : o.method_set === false ? "pay at the counter" : o.payment_method}\n\nwe'll call your number when it's ready. see you at the counter.${(window.SITE || {}).season === "christmas" ? "\nmerry christmas! 🎄" : ""}\n— 0866°, vijayawada`;
   return `https://wa.me/91${o.phone}?text=${encodeURIComponent(t)}`;
 }
 const thanked = id => { try { return (JSON.parse(localStorage.getItem("0866_thanked") || "[]")).includes(id); } catch { return false; } };
@@ -385,18 +540,18 @@ function utrBox(o){
   if (o.payment_method !== "upi" || o.status === "cancelled") return "";
   const view = o.proof_at ? `<button class="s-viewproof" data-proof="${o.id}" data-total="${o.total}" data-no="${o.order_no}">view payment screenshot</button>` : "";
   if (o.payment_status === "paid") return (o.utr || o.proof_at) ? `<div class="s-utr">${o.utr ? `utr <b>${esc(o.utr)}</b> ` : ""}${view}</div>` : "";
-  if (!o.utr && !o.proof_at) return `<div class="s-utr">waiting for upi. check phonepe for <b>${rs(o.total)}</b>, note <b>${pad(o.order_no)}</b>.</div>`;
+  if (!o.utr && !o.proof_at) return "";
   const dP = o.proof_hash ? orders.filter(x => x.id !== o.id && x.proof_hash === o.proof_hash) : [];
   const dU = o.utr ? orders.filter(x => x.id !== o.id && x.utr === o.utr) : [];
   const dupes = [...new Set([...dP, ...dU])];
   return `<div class="s-utr has">${o.proof_at ? "customer sent a payment screenshot" : "customer says paid"}${o.utr ? ` · utr <b>${esc(o.utr)}</b>` : ""}
-    ${view ? `<br>${view}` : ""}<br>check <b>${rs(o.total)}</b> has arrived in phonepe, then mark paid.
+    ${view ? `<br>${view}` : ""}<br>check the amount, the name 0866 and today's time.
     ${dupes.length ? `<br><span class="s-dup">same ${dP.length ? "screenshot" : "utr"} as order ${dupes.map(x => pad(x.order_no)).join(", ")}. check carefully.</span>` : ""}</div>`;
 }
 document.addEventListener("click", async e => {
   const v = e.target.closest("[data-proof]"); if (!v) return;
   const box = $("#proofView"); $("#proofImg").removeAttribute("src");
-  $("#proofCap").textContent = `order ${pad(v.dataset.no)} · ${rs(v.dataset.total)}. screenshots can be faked, so always check phonepe. tap to close.`;
+  $("#proofCap").textContent = `order ${pad(v.dataset.no)} · ${rs(v.dataset.total)}. check the amount and the time. the statement check on the dashboard catches anything that never arrived. tap to close.`;
   box.classList.add("show");
   try { const img = await rpc("staff_get_proof", { p_pin: PIN, p_id: v.dataset.proof }); if (img) $("#proofImg").src = img; else $("#proofCap").textContent = "that screenshot is no longer stored."; }
   catch (err) { $("#proofCap").textContent = err.message; }
@@ -543,11 +698,13 @@ document.addEventListener("click", async e => {
   catch (err) { toast(err.message); save.disabled = false; }
 });
 
-$("#test").onclick = chime;
+$("#test").onclick = () => Desk.Alarm.once("new order. number 7, for samitha. 2 iced americano. upi. total 300 rupees.");
+$("#aloud").checked = ls.get("0866_aloud") !== "off";
+$("#aloud").onchange = e => ls.set("0866_aloud", e.target.checked ? "on" : "off");
 
 if (PIN) {
   $("#login").style.display = "none"; $("#unlock").classList.add("show");
-  $("#unlock").onclick = () => { actx = new (window.AudioContext || window.webkitAudioContext)(); $("#unlock").classList.remove("show");
+  $("#unlock").onclick = () => { Desk.Alarm.unlock(); $("#unlock").classList.remove("show");
     login(PIN, true).then(ok => { if (!ok) $("#login").style.display = ""; }); };
 }
 </script>

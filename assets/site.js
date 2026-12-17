@@ -36,6 +36,7 @@
     ["tap-pass.html", "tap pass", "tap-pass"],
     ["the-number.html", "the number", "the-number"],
     ["franchise.html", "franchise", "franchise"],
+    ["letters/", "letters", "letters"],
     ["visit.html", "visit", "visit"]
   ];
   const header = document.createElement("header");
@@ -72,8 +73,8 @@
             <div class="pass-label">boarding pass · newsletter</div>
             <div class="pass-big">gate 0866</div>
             <div class="pass-row">
-              <div><div class="pass-label">departs</div>every 15 days</div>
-              <div><div class="pass-label">carrying</div>new arrivals, and life</div>
+              <div><div class="pass-label">departs</div>once a month</div>
+              <div><div class="pass-label">carrying</div>new drinks, beans, and life</div>
             </div>
             <form class="form" data-form="newsletter" data-thanks="you're on board." novalidate>
               <div class="field"><label for="nl-email">your email</label>
@@ -259,6 +260,12 @@
 
   /* ── forms → google sheet (or whatsapp fallback) ─────── */
   async function send(formName, data) {
+    if (formName === "newsletter") {   // the monthly letter: saved in our own list
+      const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ6ZGd6ZmVwa2d3aXp2aHB2dXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0MjYzMjYsImV4cCI6MjEwODAwMjMyNn0.e-LJedk3DSsBL6IiqaGtCgqgXMJWrK_BATcDvTlUjOo";
+      const r = await fetch("/sb/rest/v1/rpc/letter_join", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_email: data.email, p_source: "site" }) });
+      if (!r.ok) throw new Error("join failed");
+      return true;
+    }
     if (!S.sheetUrl) return false;
     const body = new URLSearchParams({ form: formName, page, ...data });
     await fetch(S.sheetUrl, { method: "POST", mode: "no-cors", body });

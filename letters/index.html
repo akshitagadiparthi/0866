@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F1EADB">
+<link rel="icon" href="assets/img/bean.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500;1,6..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="data/config.js"></script>
+<title>letters — 0866°</title>
+<meta name="description" content="one letter a month from the counter at 0866°, vijayawada. new drinks, new beans and what's been going on.">
+<style>
+.l-list a { display: block; padding: 26px 0; border-top: 1px solid var(--bronze-soft); text-decoration: none; } .l-list a:last-child { border-bottom: 1px solid var(--bronze-soft); } .l-list h2 { margin: 4px 0 6px; font-size: clamp(30px, 4vw, 48px); } .l-list p { margin: 0; }
+.l-date { font: 700 13px var(--board); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.l-read { max-width: 640px; } .l-read h1 { font-size: clamp(44px, 7vw, 84px); margin: 8px 0 14px; } .l-read h2 { font-size: clamp(28px, 3vw, 40px); margin: 1.3em 0 .4em; } .l-read ul { padding-left: 1.2em; margin: 0 0 1em; } .l-read img { border-radius: 12px; }
+.l-join { max-width: 520px; }
+</style>
+</head>
+<body data-page="letters">
+<main>
+  <section style="padding-top:clamp(40px,7vw,90px)"><div class="wrap" id="box"><p class="quiet">one moment…</p></div></section>
+</main>
+<script src="assets/desk.js"></script>
+<script src="assets/letter.js"></script>
+<script>
+(async () => {
+  const box = document.getElementById("box"), q = new URLSearchParams(location.search), { rpc, esc } = Desk;
+  const date = t => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).toLowerCase();
+  const join = `<div class="l-join"><h2>get it by email</h2><p>one letter a month. new drinks, new beans, what's going on at the counter. nothing else.</p><form class="form" data-form="newsletter" data-thanks="you're on board. see you next month." novalidate><div class="field"><label for="lj">your email</label><input id="lj" name="email" type="email" autocomplete="email" required></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div><button class="btn" type="submit">board</button></div><p class="form-status" role="status"></p></form></div>`;
+  try {
+    if (q.get("leave")) {
+      box.innerHTML = `<h1>stop the letter?</h1><p class="lede">you won't get any more from us. you can come back any time.</p><div class="btn-row"><button class="btn" id="bye">yes, stop it</button><a class="btn ghost" href="letters/">keep it</a></div>`;
+      document.getElementById("bye").onclick = async e => { e.target.disabled = true; try { await rpc("letter_leave", { p_token: q.get("leave") }); box.innerHTML = `<h1>done.</h1><p class="lede">no more letters. the coffee's still here.</p>`; } catch { e.target.disabled = false; Object.assign(e.target, { textContent: "that didn't work. try again" }); } };
+      return;
+    }
+    if (q.get("i")) {
+      const l = await rpc("letter_get", { p_slug: q.get("i") });
+      if (l) { document.title = `${l.title} — 0866°`; box.innerHTML = `<article class="l-read"><div class="l-date">${date(l.at)}</div><h1>${esc(l.title)}</h1><p class="lede quiet">${esc(l.intro)}</p>${Letter.html(l.body)}</article><p style="margin:50px 0"><a class="textlink" href="letters/">← all letters</a></p>${join}`; return; }
+    }
+    const all = await rpc("letter_list", {});
+    box.innerHTML = `<h1>letters.</h1><p class="lede measure">once a month, from the counter.</p>${all.length ? `<div class="l-list" style="margin:40px 0 70px">${all.map(l => `<a href="letters/?i=${esc(l.slug)}"><div class="l-date">${date(l.at)}</div><h2>${esc(l.title)}</h2><p>${esc(l.intro)}</p></a>`).join("")}</div>` : `<p style="margin-bottom:50px">the first one is being written. leave your email and it'll find you.</p>`}${join}`;
+  } catch { box.innerHTML = `<h1>letters.</h1><p>couldn't load right now. check your connection and refresh.</p>`; }
+})();
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

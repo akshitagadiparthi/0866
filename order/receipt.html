@@ -82,7 +82,7 @@ async function load(){
     const r = await fetch(`${SB}/rest/v1/rpc/get_order`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: id }) });
     const o = await r.json();
     if (!r.ok || !o) { $("#box").innerHTML = `<p class="r-msg">we couldn't find that receipt.</p>`; return; }
-    const key = o.status + o.payment_status;
+    const key = o.status + o.payment_status + o.total + "/" + o.amount_paid;
     if (key !== last) { last = key; render(o); }
   } catch { if (!last) $("#box").innerHTML = `<p class="r-msg">couldn't load. check your connection and refresh.</p>`; }
 }
@@ -109,7 +109,8 @@ function render(o){
       <hr class="r-cut">
       <div class="r-total"><span class="r-k">total</span><span>${rs(o.total)}</span></div>
       <dl class="r-meta" style="margin-top:16px">
-        <dt>payment</dt><dd>${o.payment_method === "upi" ? "UPI" : "cash"}</dd>
+        ${o.amount_paid > 0 && !paid && !cancelled ? `<dt>paid so far</dt><dd>${rs(o.amount_paid)}</dd><dt>still to pay</dt><dd>${rs(o.total - o.amount_paid)}</dd>` : ""}
+        <dt>payment</dt><dd>${o.method_set === false ? "at the counter" : o.payment_method === "upi" ? "UPI" : "cash"}</dd>
         <dt>status</dt><dd>${cancelled ? "cancelled" : paid ? "paid" : "awaiting payment"}</dd>
         ${paid && o.paid_at ? `<dt>paid</dt><dd>${ist(o.paid_at)}</dd>` : ""}
         ${o.utr ? `<dt>upi ref.</dt><dd>${esc(o.utr)}</dd>` : ""}

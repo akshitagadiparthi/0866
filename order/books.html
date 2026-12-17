@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#39180F">
+<link rel="icon" href="/assets/img/bean.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/desk.css">
+<title>dashboard — 0866°</title>
+<style>
+body { font-size: 17px; --upi: #2F6FA8; --cash: #D9732B; --card: #FFFCF6; --line: rgba(57,24,15,.16); }
+.w { max-width: 1120px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 32px); }
+.top { background: var(--ink); color: var(--paper); }
+.top .w { display: flex; align-items: center; gap: 14px; min-height: 60px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+.top img { height: 25px; } .top a, .top button { color: var(--paper); background: none; border: 0; font: inherit; font-size: 16px; text-transform: inherit; cursor: pointer; text-decoration: none; }
+.tabs { display: flex; gap: 6px; margin-left: auto; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.tabs button { flex: none; border: 1px solid rgba(241,234,219,.5); border-radius: 999px; padding: 7px 16px; } .tabs button[aria-current="page"] { background: var(--paper); color: var(--ink); }
+main.w { padding-top: 20px; padding-bottom: 70px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
+.filters .d-chips { margin: 0; } .filters input[type=date] { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid rgba(57,24,15,.45); border-radius: 12px; background: var(--card); color: var(--ink); }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; } @media (max-width: 800px) { .kpis { grid-template-columns: 1fr 1fr; } }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; min-width: 0; }
+.kpi .k { font-size: 16px; color: var(--ink-soft); line-height: 1.2; } .kpi .v { font: 700 clamp(27px, 3.4vw, 38px)/1.15 var(--board); margin: 4px 0 2px; } .kpi .s { font-size: 14.5px; color: var(--ink-soft); line-height: 1.3; }
+.kpi.setup { background: transparent; border-style: dashed; border-color: rgba(57,24,15,.4); }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; min-width: 0; }
+.box h2 { font-size: 27px; margin: 0 0 4px; } .box > p { margin: 0 0 12px; color: var(--ink-soft); line-height: 1.4; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 800px) { .two { grid-template-columns: 1fr; gap: 0; } }
+.todo { display: grid; gap: 8px; margin-bottom: 14px; } .todo button { display: flex; justify-content: space-between; gap: 12px; text-align: left; width: 100%; min-height: 52px; align-items: center; font: inherit; color: var(--ink); text-transform: inherit; background: color-mix(in srgb, var(--mango) 28%, var(--card)); border: 1px solid var(--mango); border-radius: 14px; padding: 10px 16px; cursor: pointer; }
+.todo b { font-family: var(--board); white-space: nowrap; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 16px; } th { text-align: right; font-weight: 400; color: var(--ink-soft); font-size: 14.5px; padding: 6px 10px; white-space: nowrap; } td { text-align: right; padding: 9px 10px; border-top: 1px solid var(--line); font-family: var(--board); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; } th:first-child, td:first-child { text-align: left; padding-left: 0; } td:first-child { font-family: var(--text); font-weight: 400; }
+.legend { display: flex; gap: 16px; font-size: 15px; color: var(--ink-soft); margin: 0 0 6px; } .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; }
+.chart { position: relative; } .chart svg { display: block; width: 100%; height: auto; overflow: visible; } .chart text { font: 500 12px var(--board); fill: var(--ink-soft); text-transform: none; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 7px 11px; font-size: 14.5px; line-height: 1.35; white-space: nowrap; opacity: 0; transform: translate(-50%, -100%); z-index: 5; }
+.hb { display: grid; grid-template-columns: minmax(96px, 38%) 1fr; gap: 4px 12px; align-items: center; font-size: 16px; line-height: 1.2; } .hb > span { padding: 5px 0; } .hb div { display: flex; align-items: center; gap: 8px; } .hb i { height: 16px; background: var(--upi); border-radius: 0 4px 4px 0; min-width: 2px; } .hb b { font: 600 15px var(--board); white-space: nowrap; }
+.it { display: flex; justify-content: space-between; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); align-items: flex-start; } .it p { margin: 0; line-height: 1.3; word-break: break-word; } .it small { display: block; color: var(--ink-soft); font-size: 15px; line-height: 1.4; } .it b { font: 700 19px var(--board); white-space: nowrap; text-align: right; } .it .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mini { min-height: 40px; padding: 4px 14px; border-radius: 999px; border: 1px solid rgba(57,24,15,.45); background: none; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; text-transform: inherit; } .mini.yes { background: #2F6E3B; border-color: #2F6E3B; color: #fff; }
+.tag { display: inline-block; font: 700 12.5px var(--board); letter-spacing: .06em; text-transform: uppercase; padding: 1px 8px; border-radius: 6px; border: 1px solid currentColor; } .tag.bad { color: var(--red); } .tag.ok { color: #2F6E3B; }
+.drop { display: block; border: 2px dashed rgba(57,24,15,.4); border-radius: 14px; padding: 22px; text-align: center; cursor: pointer; } textarea.d-in { min-height: 90px; font-size: 15px; margin-top: 10px; }
+.s-toast { position: fixed; left: 50%; bottom: 20px; z-index: 190; transform: translate(-50%, 180%); background: var(--ink); color: var(--paper); padding: 12px 20px; border-radius: 999px; transition: transform .3s; text-align: center; } .s-toast.show { transform: translate(-50%, 0); }
+#login { max-width: 360px; margin: 14vh auto; padding: 0 20px; } [hidden] { display: none !important; }
+.prev { background: var(--paper); border-radius: 14px; padding: 22px 20px; max-width: 620px; } .prev h1 { font-size: 40px; margin: 0 0 8px; } .prev h2 { font-size: 28px; margin: 1.1em 0 .3em; } .prev ul { padding-left: 1.2em; } .prev img { border-radius: 10px; }
+textarea.big { min-height: 340px; font-size: 18px; line-height: 1.5; resize: vertical; }
+</style>
+</head>
+<body>
+<div class="s-toast" id="toast" role="status"></div>
+<form id="login" hidden><img src="/assets/img/logo.png" alt="0866°" style="width:200px;margin:0 auto 14px"><label class="d-l" for="pin">admin pin</label><input class="d-in" id="pin" type="password" inputmode="numeric" autocomplete="current-password"><div class="d-big"><button class="d-b dark">open the dashboard</button></div><p class="d-err" id="lerr" role="alert"></p></form>
+<div id="app" hidden>
+  <header class="top"><div class="w"><img src="/assets/img/logo-cream.png" alt="0866°"><a href="/order/staff.html">← counter</a><nav class="tabs" id="tabs"><button data-t="home">overview</button><button data-t="bank">statement check</button><button data-t="orders">orders</button><button data-t="costs">costs</button><button data-t="letter">letter</button></nav></div></header>
+  <main class="w" id="main"></main>
+</div>
+<script src="/assets/desk.js"></script>
+<script src="/assets/spends.js"></script>
+<script src="/assets/statement.js"></script>
+<script src="/assets/letter.js"></script>
+<script>
+const { esc, rs, rpc, toast, sheet, chips } = Desk, $ = s => document.querySelector(s), main = $("#main");
+const keep = { get() { try { return localStorage.getItem("0866_pin"); } catch { return null; } }, set(v) { try { localStorage.setItem("0866_pin", v); } catch {} } };
+let pin, D, tab = "home", period = "month", from = null, to = null, missing = [], q = "", ofil = "all", cfil = "all", shown = 60;
+const ist = t => new Date(new Date(t).getTime() + 19800000).toISOString(), dayOf = t => ist(t).slice(0, 10), today = () => dayOf(Date.now());
+const nice = (d, o) => new Date(d + (d.length === 10 ? "T00:00:00Z" : "")).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC", ...o }).toLowerCase();
+const when = t => new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).toLowerCase();
+const sum = (a, f) => a.reduce((t, x) => t + Number(f(x)), 0), addDays = (d, n) => dayOf(new Date(d + "T06:00:00Z").getTime() + n * 864e5);
+const items = o => o.items.map(i => `${i.qty} × ${i.name}${i.size ? ` (${i.size})` : ""}${[...(i.options || []), ...(i.addons || [])].map(x => ` + ${x}`).join("")}`).join(", ");
+const ours = c => c.label !== "not ours", real = o => o.status !== "cancelled" && o.why !== "on the house";
+let linked = {};
+
+async function load() {
+  D = await rpc("books_data", { p_pin: pin });
+  const run = () => D.bank_to ? Statement.match(D.orders, D.credits, D.bank_from, D.bank_to) : { links: [], missing: [] };
+  let m = run();
+  if (m.links.length) { await rpc("books_link", { p_pin: pin, p_links: m.links }); m.links.forEach(l => Object.assign(D.credits.find(c => c.utr === l.utr), l)); m = run(); }
+  missing = m.missing; linked = {}; D.credits.forEach(c => (c.order_ids || []).forEach(i => (linked[i] = linked[i] || []).push(c)));
+  draw();
+}
+function range() {
+  const t = today();
+  if (period === "month") return [t.slice(0, 8) + "01", t]; if (period === "last") { const e = addDays(t.slice(0, 8) + "01", -1); return [e.slice(0, 8) + "01", e]; }
+  if (period === "30") return [addDays(t, -29), t]; if (period === "custom") return [from || "2000-01-01", to || t]; return ["2000-01-01", "2100-01-01"];
+}
+function money(a, b) {   // upi = what the bank shows + orders marked paid since the last statement
+  const inr = d => d >= a && d <= b, after = t => !D.bank_to || new Date(t) > new Date(D.bank_to);
+  return { upi: sum(D.credits.filter(c => ours(c) && inr(dayOf(c.at))), c => c.amount) + sum(D.payments.filter(p => p.method === "upi" && after(p.at) && inr(dayOf(p.at))), p => p.amount) + sum(D.income.filter(i => i.method === "upi" && inr(i.got_on)), i => i.amount),
+    cash: sum(D.payments.filter(p => p.method === "cash" && inr(dayOf(p.at))), p => p.amount) + sum(D.income.filter(i => i.method === "cash" && inr(i.got_on)), i => i.amount) };
+}
+const CHECK = () => D.credits.filter(c => c.how === "check"), LOOSE = () => D.credits.filter(c => !(c.order_ids || []).length && !c.label), COSTQ = () => D.spends.filter(s => s.needs_check), NODATE = () => D.spends.filter(s => !s.spent_on);
+
+function draw() {
+  document.querySelectorAll("#tabs button").forEach(b => b.dataset.t === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  ({ home, bank, orders: ordersTab, costs, letter: letterTab })[tab]();
+}
+function home() {
+  const [a, b] = range(), inr = d => d && d >= a && d <= b, all = period === "all";
+  const os = D.orders.filter(o => inr(o.day) && real(o)), m = money(a, b), sp = D.spends.filter(s => all || inr(s.spent_on)), run = sum(sp.filter(s => s.bucket === "running"), s => s.amount), setup = sum(D.spends.filter(s => s.bucket === "setup"), s => s.amount), left = m.upi + m.cash - run, sales = sum(os, o => o.total), nd = sum(NODATE().filter(s => s.bucket === "running"), s => s.amount);
+  const todo = [[missing.length, `orders with no upi payment in the bank`, sum(missing, o => o.paid_upi || o.total), "bank"], [LOOSE().length, `payments with no order`, sum(LOOSE(), c => c.amount), "bank"], [CHECK().length, "payments to double-check", sum(CHECK(), c => c.amount), "bank"], [COSTQ().length, "old costs to confirm", sum(COSTQ(), s => s.amount), "costs"]].filter(x => x[0]);
+  main.innerHTML = `<div class="filters"><div data-p></div><span ${period === "custom" ? "" : "hidden"}><input type="date" id="df" aria-label="from" value="${from || ""}"> to <input type="date" id="dt" aria-label="to" value="${to || ""}"></span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">money received</div><div class="v">${rs(m.upi + m.cash)}</div><div class="s">upi ${rs(m.upi)} · cash ${rs(m.cash)}</div></div>
+      <div class="kpi"><div class="k">running costs</div><div class="v">${rs(run)}</div><div class="s">${all || !nd ? "rent, salaries, groceries, petty cash" : `plus ${rs(nd)} with no date, see all time`}</div></div>
+      <div class="kpi"><div class="k">left after running costs</div><div class="v">${rs(left)}</div><div class="s">${left < 0 ? "costs were higher than money in" : "before setup costs"}</div></div>
+      <div class="kpi setup"><div class="k">setup costs, since the start</div><div class="v">${rs(setup)}</div><div class="s">furniture, machines, renovation. one-time, so kept out of the running numbers</div></div></div>
+    <div class="todo">${todo.map(x => `<button data-go="${x[3]}"><span>${x[0]} ${x[1]}</span><b>${rs(x[2])} →</b></button>`).join("")}</div>
+    <div class="box"><h2>sales by day</h2><p>${os.length} orders worth ${rs(sales)}${os.length ? `, ${rs(Math.round(sales / os.length))} each on average` : ""}. counts orders entered on the counter.</p><div class="chart" id="c1"></div></div>
+    <div class="two"><div class="box"><h2>best sellers</h2><p>by number sold</p><div class="hb" id="c2"></div></div><div class="box"><h2>where the money goes</h2><p>running costs by type</p><div class="hb" id="c3"></div></div></div>
+    <div class="box"><h2>month by month</h2><p class="legend"><span><i style="background:var(--upi)"></i>upi received</span><span><i style="background:var(--cash)"></i>cash received</span></p><div class="chart" id="c4"></div>
+      <div class="scroll" style="margin-top:14px"><table><thead><tr><th>month</th><th>orders</th><th>received</th><th>running costs</th><th>left</th><th>setup costs</th></tr></thead><tbody>${D.months.map(x => { const r = +x.upi_in + +x.cash_in; return `<tr><td>${x.month === "no date" ? "no date yet" : nice(x.month + "-01", { day: undefined, month: "long", year: "numeric" })}</td><td>${x.orders}</td><td>${rs(r)}</td><td>${rs(x.running)}</td><td>${rs(r - x.running)}</td><td>${rs(x.setup)}</td></tr>`; }).join("")}</tbody></table></div></div>
+    <div class="box"><h2>your records</h2><p>every order is kept for good. ${D.sheet_at ? `last copied to your google sheet ${when(D.sheet_at)}.` : "the nightly google sheet copy isn't connected yet."}${D.drawer.expected != null ? ` the cash drawer should have ${rs(D.drawer.expected)}.` : ""}</p><button class="mini" id="xl">download everything as excel</button></div>`;
+  chips(main.querySelector("[data-p]"), [{ v: "month", t: "this month" }, { v: "last", t: "last month" }, { v: "30", t: "30 days" }, { v: "all", t: "all time" }, { v: "custom", t: "pick dates" }], period, v => { period = v; home(); });
+  $("#df").onchange = e => { from = e.target.value; home(); }; $("#dt").onchange = e => { to = e.target.value; home(); }; $("#xl").onclick = excel;
+  const by = {}; os.forEach(o => by[o.day] = (by[o.day] || 0) + o.total); const ds = Object.keys(by).sort();
+  let days = []; if (ds.length) { const s = period === "all" || period === "custom" ? ds[0] : a, e = b > today() ? today() : b; for (let d = s; d <= e && days.length < 400; d = addDays(d, 1)) days.push(d); }
+  const weekly = days.length > 62; let pts = days.map(d => ({ l: nice(d), v: [by[d] || 0], n: os.filter(o => o.day === d).length }));
+  if (weekly) { const w = []; for (let i = 0; i < pts.length; i += 7) { const g = pts.slice(i, i + 7); w.push({ l: `week of ${g[0].l}`, s: g[0].l, v: [sum(g, x => x.v[0])], n: sum(g, x => x.n) }); } pts = w; }
+  columns($("#c1"), pts, ["var(--upi)"], p => `${p.l}<br><b>${rs(p.v[0])}</b> · ${p.n} orders`);
+  const it = {}; os.forEach(o => o.items.forEach(i => it[i.name] = (it[i.name] || 0) + i.qty)); hbars($("#c2"), it, n => n, 10);
+  const cc = {}; sp.filter(s => s.bucket === "running").forEach(s => cc[s.category] = (cc[s.category] || 0) + +s.amount); hbars($("#c3"), cc, rs, 10);
+  columns($("#c4"), D.months.filter(x => x.month !== "no date").map(x => ({ l: nice(x.month + "-01", { day: undefined, month: "short", year: "2-digit" }), v: [+x.upi_in, +x.cash_in], cap: rs(+x.upi_in + +x.cash_in) })), ["var(--upi)", "var(--cash)"], p => `${p.l}<br>upi <b>${rs(p.v[0])}</b><br>cash <b>${rs(p.v[1])}</b>`);
+}
+function hbars(el, o, f, n) { let e = Object.entries(o).sort((a, b) => b[1] - a[1]); if (e.length > n) e = [...e.slice(0, n - 1), ["everything else", sum(e.slice(n - 1), x => x[1])]]; const mx = Math.max(...e.map(x => x[1]), 1); el.innerHTML = e.map(([k, v]) => `<span>${esc(k)}</span><div><i style="width:${v / mx * 68}%"></i><b>${f(v)}</b></div>`).join("") || `<p class="quiet">nothing in these dates.</p>`; }
+function columns(el, pts, cols, tip) {
+  if (!pts.length) { el.innerHTML = `<p class="quiet">nothing in these dates.</p>`; return; }
+  const W = Math.max(320, el.clientWidth), H = 210, L = 44, B = 24, T = 18, mx0 = Math.max(...pts.map(p => sum(p.v, x => Math.max(0, x))), 1), step = [1, 2, 2.5, 5, 10].map(k => k * 10 ** Math.floor(Math.log10(mx0 / 3))).find(k => mx0 / k <= 4) || mx0, mx = Math.ceil(mx0 / step) * step;
+  const bw = (W - L) / pts.length, w = Math.min(24, Math.max(2, bw - 2)), y = v => T + (H - T - B) * (1 - v / mx), fmt = v => v && mx >= 10000 ? `${+(v / 1000).toFixed(1)}K` : v.toLocaleString("en-IN"), every = Math.ceil(pts.length / Math.max(2, Math.floor((W - L) / 70)));
+  let g = ""; for (let v = 0; v <= mx + .01; v += step) g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(57,24,15,.13)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  pts.forEach((p, i) => { const cx = L + bw * (i + .5); let base = 0; const parts = p.v.map((v, k) => [v, k]).filter(x => x[0] > 0);
+    parts.forEach(([v, k], j) => { const y1 = y(base + v), y0 = y(base) - (j ? 2 : 0), h = Math.max(1, y0 - y1), r = j === parts.length - 1 ? Math.min(4, w / 2, h) : 0; g += `<path d="M${cx - w / 2} ${y0}V${y0 - h + r}q0 ${-r} ${r} ${-r}H${cx + w / 2 - r}q${r} 0 ${r} ${r}V${y0}Z" fill="${cols[k]}"/>`; base += v; });
+    if (p.cap) g += `<text x="${cx}" y="${y(base) - 6}" text-anchor="middle">${p.cap}</text>`;
+    if (i % every === 0) g += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${esc(p.s || p.l)}</text>`; });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="column chart">${g}</svg><div class="tip"></div>`; const t = el.querySelector(".tip");
+  const mv = e => { const r = el.getBoundingClientRect(), k = r.width / W, i = Math.max(0, Math.min(pts.length - 1, Math.floor(((e.clientX - r.left) / k - L) / bw))), p = pts[i]; t.innerHTML = tip(p); t.style.opacity = 1; t.style.left = Math.min(r.width - 70, Math.max(70, (L + bw * (i + .5)) * k)) + "px"; t.style.top = Math.max(50, y(sum(p.v, x => Math.max(0, x))) * k - 8) + "px"; };
+  el.onpointermove = mv; el.onpointerdown = mv; el.onpointerleave = () => t.style.opacity = 0;
+}
+
+/* ---- statement check ---- */
+const ordLine = o => `${esc(o.name)} · order ${o.no}, ${when(o.at)} · ${rs(o.paid_upi || o.total)}`;
+function bank() {
+  const B = Object.fromEntries(D.orders.map(o => [o.id, o])), chk = CHECK(), loose = LOOSE(), good = D.credits.filter(c => (c.order_ids || []).length && c.how !== "check"), lab = D.credits.filter(c => c.label);
+  main.innerHTML = `
+    <div class="box"><h2>add a statement</h2><p>${D.bank_to ? `checked up to <b>${when(D.bank_to)}</b>. ` : ""}choose the kvb statement pdf, or paste its text. overlapping dates are fine. only upi money coming in, ₹2,000 or less, is saved. debits and bigger amounts never leave this phone.</p>
+      <label class="drop"><b>choose the pdf</b><input type="file" id="sf" accept=".pdf,.txt,application/pdf,text/plain" hidden></label><textarea class="d-in" id="st" placeholder="or paste the statement text here" aria-label="statement text"></textarea><div class="d-big"><button class="d-b dark" id="sgo">check it</button></div><p class="d-err" id="serr" role="alert"></p></div>
+    ${D.bank_to ? `<div class="kpis"><div class="kpi"><div class="k">matched</div><div class="v">${good.length}</div><div class="s">${rs(sum(good, c => c.amount))}</div></div><div class="kpi"><div class="k">not in the bank</div><div class="v">${rs(sum(missing, o => o.paid_upi || o.total))}</div><div class="s">${missing.length} orders</div></div><div class="kpi"><div class="k">no order</div><div class="v">${rs(sum(loose, c => c.amount))}</div><div class="s">${loose.length} payments</div></div><div class="kpi"><div class="k">double-check</div><div class="v">${chk.length}</div><div class="s">${rs(sum(chk, c => c.amount))}</div></div></div>
+    <div class="box"><h2>orders with no payment</h2><p>marked upi, but no matching payment in the bank. some may really have been cash, so tap “it was cash” if you remember.</p>${[...missing].reverse().map(o => `<div class="it"><div><p>${esc(o.name)}</p><small>order ${o.no} · ${when(o.at)} · ${esc(items(o))}${o.paid_by ? `<br>marked paid by ${esc(o.paid_by)}` : ""}${o.photo ? `<br><span class="tag">photo taken</span> look for it in the counter phone's photos, around this time` : ""}${o.ref4 ? `<br>upi ref ends in ${esc(o.ref4)}` : ""}</small><div class="acts"><button class="mini" data-cash="${o.id}">it was cash</button><button class="mini" data-free="${o.id}">it was free</button></div></div><b>${rs(o.paid_upi || o.total)}</b></div>`).join("") || `<p class="quiet">none. everything arrived.</p>`}</div>
+    <div class="box"><h2>double-check these</h2><p>close, but the amount, time or name isn't exact.</p>${[...chk].reverse().map(c => { const os = c.order_ids.map(i => B[i]).filter(Boolean), all = D.credits.filter(x => (x.order_ids || []).some(i => c.order_ids.includes(i))), diff = sum(all, x => x.amount) - sum(os, o => o.paid_upi || o.total); return `<div class="it"><div><p>${esc(c.payer.toLowerCase())}</p><small>paid ${when(c.at)}<br>→ ${os.map(ordLine).join("<br>→ ")}${all.length > 1 ? `<br>paid in ${all.length} parts` : ""}${Math.abs(diff) > 3 ? `<br><span class="tag ${diff < 0 ? "bad" : ""}">${diff < 0 ? "short" : "extra"} ${rs(Math.abs(diff))}</span>` : ""}</small><div class="acts"><button class="mini yes" data-ok="${c.utr}">right</button><button class="mini" data-un="${c.utr}">not this order</button></div></div><b>${rs(c.amount)}</b></div>`; }).join("") || `<p class="quiet">nothing to check.</p>`}</div>
+    <div class="box"><h2>payments with no order</h2><p>money arrived, but no order was entered on the counter. they count as money received unless you say they're not yours.</p>${[...loose].reverse().map(c => { const x = D.orders.find(o => o.status === "cancelled" && o.day === dayOf(c.at) && Math.abs(o.total - c.amount) <= 3 && Statement.sameName(o.name, c.payer, true)); return `<div class="it"><div><p>${esc(c.payer.toLowerCase())}</p><small>${when(c.at)}${x ? `<br><span class="tag bad">order ${x.no} for ${esc(x.name)} was cancelled after this</span>` : ""}</small><div class="acts"><button class="mini" data-lab="walk-in" data-u="${c.utr}">walk-in, not entered</button><button class="mini" data-lab="event" data-u="${c.utr}">event</button><button class="mini" data-lab="not ours" data-u="${c.utr}">not ours</button></div></div><b>${rs(c.amount)}</b></div>`; }).join("") || `<p class="quiet">none.</p>`}</div>
+    <div class="box"><h2>matched</h2><p>${good.length + lab.length} payments sorted.</p><details><summary>show them</summary>${[...good, ...lab].sort((a, b) => a.at < b.at ? 1 : -1).map(c => `<div class="it"><div><p>${esc(c.payer.toLowerCase())}</p><small>${when(c.at)} → ${c.label ? esc(c.label) : c.order_ids.map(i => B[i] ? esc(B[i].name) + " · order " + B[i].no : "").join(", ")}</small><div class="acts"><button class="mini" data-un="${c.utr}">undo</button></div></div><b>${rs(c.amount)}</b></div>`).join("")}</details></div>` : ""}`;
+  $("#sf").onchange = async e => { const f = e.target.files[0]; if (!f) return; $("#serr").textContent = "reading…"; try { await check(/pdf$/i.test(f.name) || f.type === "application/pdf" ? await pdfText(await f.arrayBuffer()) : await f.text()); } catch (x) { $("#serr").textContent = x.message; } };
+  $("#sgo").onclick = async () => { $("#serr").textContent = ""; try { await check($("#st").value); } catch (x) { $("#serr").textContent = x.message; } };
+}
+async function pdfText(buf, password) {
+  if (!window.pdfjsLib) await new Promise((r, j) => { const s = document.createElement("script"); s.src = "/assets/vendor/pdf.min.js"; s.onload = r; s.onerror = () => j(new Error("couldn't load the pdf reader")); document.head.append(s); });
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdf.worker.min.js";
+  try { const doc = await pdfjsLib.getDocument({ data: buf.slice(0), password }).promise; let t = ""; for (let i = 1; i <= doc.numPages; i++) t += (await (await doc.getPage(i)).getTextContent()).items.map(x => x.str).join("\n") + "\n"; return t; }
+  catch (e) { if (e.name !== "PasswordException") throw new Error("couldn't read that pdf. try pasting the text instead");
+    return new Promise((res, rej) => { const b = sheet("this pdf is locked", "type the statement's password. it's only used on this phone.", `<input class="d-in" id="pp" autocomplete="off"><div class="d-big"><button class="d-b dark" data-ok>open it</button></div>`); b.querySelector("[data-ok]").onclick = () => { const p = b.querySelector("#pp").value; b.close(); pdfText(buf, p).then(res, rej); }; }); }
+}
+async function check(text) {
+  const p = Statement.parse(text);
+  if (!p.rows) throw new Error("no transactions found. is this the kvb account statement?");
+  const r = await rpc("books_statement", { p_pin: pin, p_from: p.from, p_to: p.to, p_credits: p.credits });
+  await load(); toast(`${p.credits.length} small upi payments read, ${r.added} new. ${p.big} bigger credits ignored.${p.gaps ? ` ${p.gaps} balance gaps: some rows may be missing.` : ""}`);
+}
+
+/* ---- orders ---- */
+const paidTag = o => o.status === "cancelled" ? `<span class="tag">cancelled</span>` : o.why === "on the house" ? `<span class="tag">free</span>` : linked[o.id] ? `<span class="tag ok">in the bank</span>` : missing.includes(o) ? `<span class="tag bad">not in the bank</span>` : o.paid ? `<span class="tag ok">paid</span>` : `<span class="tag bad">not marked paid</span>`;
+function ordersTab() {
+  main.innerHTML = `<div class="filters"><input class="d-in" id="oq" placeholder="search a name, receipt or item" value="${esc(q)}" style="max-width:380px"><div data-f></div></div><div class="box" id="ol"></div>`;
+  chips(main.querySelector("[data-f]"), ["all", { v: "bad", t: "not paid" }, { v: "cash", t: "cash" }, { v: "edit", t: "changed or cancelled" }], ofil, v => { ofil = v; shown = 60; list(); });
+  $("#oq").oninput = e => { q = e.target.value; shown = 60; list(); }; list();
+}
+function list() {
+  const s = q.trim().toLowerCase(), l = D.orders.filter(o => (!s || `${o.name} ${o.receipt} ${items(o)}`.toLowerCase().includes(s)) && (ofil === "all" || (ofil === "bad" && real(o) && !linked[o.id] && !o.paid) || (ofil === "cash" && (o.paid_cash || o.method === "cash")) || (ofil === "edit" && o.edited))).reverse(), ch = {}; D.changes.forEach(c => (ch[c.order_id] = ch[c.order_id] || []).push(c));
+  $("#ol").innerHTML = `<p>${l.length} orders · ${rs(sum(l.filter(real), o => o.total))}</p>` + l.slice(0, shown).map(o => `<div class="it"><div><p>${esc(o.name)} ${paidTag(o)}</p><small>${when(o.at)} · ${esc(o.receipt || "order " + o.no)}<br>${esc(items(o))}${o.note ? `<br>“${esc(o.note)}”` : ""}${(ch[o.id] || []).map(c => `<br>${when(c.at)}, ${esc(c.by)}: ${esc(c.action)}, ${esc(c.detail)}`).join("")}</small></div><b>${rs(o.total)}<br><small>${o.paid_upi || o.paid_cash ? [o.paid_upi ? "upi " + rs(o.paid_upi) : "", o.paid_cash ? "cash " + rs(o.paid_cash) : ""].filter(Boolean).join(" + ") : o.method === "open" ? "not decided" : o.method}</small></b></div>`).join("") + (l.length > shown ? `<button class="mini" data-more>show more</button>` : "");
+}
+
+/* ---- the monthly letter ---- */
+let LT = null, cur = null;
+async function letterTab(reload) {
+  if (!LT || reload) { if (!LT) main.innerHTML = `<p class="quiet">one moment…</p>`; try { LT = await rpc("letters_admin", { p_pin: pin }); } catch (e) { main.innerHTML = `<p class="quiet">${esc(e.message)}</p>`; return; } if (tab !== "letter") return; }
+  const P = LT.people, src = { site: "website", order: "order page", counter: "counter" };
+  main.innerHTML = `<div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><div class="k">people on the list</div><div class="v">${P.length}</div><div class="s">they asked for it on the site, the order page or the counter</div></div><div class="kpi"><div class="k">letters published</div><div class="v">${LT.letters.filter(l => l.published).length}</div><div class="s"><a href="/letters/" target="_blank" rel="noopener">0866.in/letters</a></div></div></div>
+    <div class="box"><h2>letters</h2>${LT.letters.map((l, i) => `<div class="it"><div><p>${esc(l.title)} <span class="tag ${l.published ? "ok" : ""}">${l.published ? "published" : "draft"}</span></p><small>${l.published ? `${when(l.published)} · emailed to ${l.sent}` : `last changed ${when(l.updated)}`}</small><div class="acts"><button class="mini" data-le="${i}">${l.published ? "edit" : "open the draft"}</button>${l.published ? `<button class="mini yes" data-ls="${i}">email it</button><a class="mini" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${l.title}\n${l.intro}\n\nhttps://www.0866.in/letters/?i=${l.slug}`)}">share on whatsapp</a>` : ""}</div></div></div>`).join("")}<button class="mini yes" data-le="new" style="margin-top:10px">write a new letter</button></div>
+    <div class="box"><h2>sending</h2><p>${LT.key && LT.from ? `letters go out from <b>${esc(LT.from)}</b>. replies come to ${esc(LT.owner || "that address")}.` : `to email letters you need a free resend account with 0866.in verified${LT.key ? "" : ", and its key saved in the counter's settings"}. until then, publish here and share the link on whatsapp.`}</p><label class="d-l" for="lf">send letters from</label><div style="display:flex;gap:8px;max-width:440px"><input class="d-in" id="lf" type="email" placeholder="letters@0866.in" value="${esc(LT.from || "")}"><button class="mini" data-lf>save</button></div></div>
+    <div class="box"><h2>the list</h2><p>customers who only gave a whatsapp number for their receipt aren't added. they didn't ask for a letter.</p>${P.slice(0, 200).map(p => `<div class="it"><div><p>${esc(p.email)}</p><small>${p.name ? esc(p.name) + " · " : ""}${src[p.source]} · ${when(p.at)}</small></div></div>`).join("") || `<p class="quiet">no one yet. ask regulars at the counter, there's a box for their email in “new order”.</p>`}${P.length ? `<button class="mini" data-lcopy style="margin-top:10px">copy all emails</button>` : ""}</div>`;
+}
+function writeLetter(l) {
+  cur = l ? { ...l } : { id: null, title: "", intro: "", body: "", published: null };
+  main.innerHTML = `<button class="mini" data-lback>← all letters</button><div class="two" style="margin-top:14px;align-items:start"><div class="box"><label class="d-l" for="wt">title</label><input class="d-in" id="wt" maxlength="140" value="${esc(cur.title)}"><label class="d-l" for="wi">one line under the title</label><input class="d-in" id="wi" maxlength="300" value="${esc(cur.intro)}"><label class="d-l" for="wb">the letter</label><textarea class="d-in big" id="wb">${esc(cur.body)}</textarea>
+      <p class="quiet" style="font-size:15px;margin-top:8px">leave an empty line between paragraphs. start a line with <b>##</b> for a heading, or <b>-</b> for a list. **bold**. [words](https://link). a picture: ![what it shows](https://link-to-picture).</p>
+      <div class="acts" style="display:flex;flex-wrap:wrap;gap:8px"><button class="mini" data-lsave="draft">${cur.published ? "save changes" : "save draft"}</button>${cur.published ? `<button class="mini" data-lsave="off">take it off the site</button>` : `<button class="mini yes" data-lsave="on">publish on the site</button>`}<button class="mini" data-ltest>email me a test</button></div><p class="d-err" id="we" role="alert"></p></div>
+    <div class="box" style="padding:0;border:0;background:none"><div class="prev" id="wp"></div></div></div>`;
+  const draw = () => $("#wp").innerHTML = `<h1>${esc($("#wt").value || "title")}</h1><p class="lede quiet" style="font-size:20px">${esc($("#wi").value)}</p>${Letter.html($("#wb").value)}`;
+  ["#wt", "#wi", "#wb"].forEach(i => $(i).oninput = draw); draw();
+}
+async function saveLetter(pub) { const v = { title: $("#wt").value, intro: $("#wi").value, body: $("#wb").value }; const id = await rpc("letter_save", { p_pin: pin, p_id: cur.id, p_title: v.title, p_intro: v.intro, p_body: v.body, p_publish: pub }); Object.assign(cur, v, { id }); return id; }
+async function arrived(req) { for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r, 1500)); const r = await rpc("letter_result", { p_pin: pin, p_req: req }); if (r.state === "ok") return; if (r.state === "failed") throw new Error("the email service said no: " + r.why); } throw new Error("no answer from the email service yet. check resend's log"); }
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t || tab !== "letter") return; const d = t.dataset, err = m => $("#we") ? $("#we").textContent = m : toast(m);
+  if (d.le) writeLetter(d.le === "new" ? null : LT.letters[+d.le]);
+  if ("lback" in d) letterTab(true);
+  if ("lcopy" in d) { await navigator.clipboard.writeText(LT.people.map(p => p.email).join(", ")); toast("copied"); }
+  if ("lf" in d) { try { await rpc("letter_from", { p_pin: pin, p_from: $("#lf").value }); toast("saved"); letterTab(true); } catch (x) { toast(x.message); } }
+  if (d.lsave) { t.disabled = true; try { await saveLetter(d.lsave === "on" ? true : d.lsave === "off" ? false : null); toast(d.lsave === "on" ? "it's on 0866.in/letters" : "saved"); if (d.lsave === "draft") t.disabled = false; else letterTab(true); } catch (x) { err(x.message); t.disabled = false; } }
+  if ("ltest" in d) { t.disabled = true; err("sending…"); try { await saveLetter(null); const r = await rpc("letter_send", { p_pin: pin, p_id: cur.id, p_html: Letter.mail(cur), p_text: Letter.plain(cur), p_test: true }); await arrived(r.req); err(""); toast(`test sent to ${r.to}`); } catch (x) { err(x.message); } t.disabled = false; }
+  if (d.ls) { const l = LT.letters[+d.ls], left = LT.people.length - l.sent, b = sheet("email this letter?", `“${esc(l.title)}” goes to ${Math.min(80, Math.max(0, left))} ${left === 1 ? "person" : "people"} now${left > 80 ? `, and you send the next 80 tomorrow. the free plan has a daily limit` : ""}. this can't be taken back.`, `<div class="d-big"><button class="d-b go" data-ok ${left > 0 ? "" : "disabled"}>${left > 0 ? "send it" : "everyone has it already"}</button></div>`);
+    b.querySelector("[data-ok]").onclick = k => b.run(k.target, async () => { const r = await rpc("letter_send", { p_pin: pin, p_id: l.id, p_html: Letter.mail(l), p_text: Letter.plain(l), p_test: false }); if (r.req) await arrived(r.req); toast(`sent to ${r.sent}${r.left ? `. ${r.left} left for tomorrow` : ""}`); letterTab(true); }); }
+});
+
+/* ---- costs ---- */
+function costs() {
+  const S = D.spends, t = b => sum(S.filter(s => s.bucket === b), s => s.amount), l = S.filter(s => cfil === "all" || (cfil === "check" ? s.needs_check : cfil === "nodate" ? !s.spent_on : s.bucket === cfil)).sort((a, b) => (b.spent_on || "0") < (a.spent_on || "0") ? -1 : 1);
+  main.innerHTML = `<div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><div class="k">running costs, all time</div><div class="v">${rs(t("running"))}</div><div class="s">what it costs to stay open</div></div><div class="kpi setup"><div class="k">setup costs, all time</div><div class="v">${rs(t("setup"))}</div><div class="s">paid once to open the café</div></div></div>
+    <div class="filters"><div data-f></div><a class="mini" href="/petty/" style="text-decoration:none;display:inline-flex;align-items:center">+ add a cost</a></div>
+    <div class="box">${l.map(s => `<div class="it"><div><p>${esc(s.item)} <span class="tag">${s.bucket}</span></p><small>${s.spent_on ? nice(s.spent_on, { year: "numeric" }) : "no date"} · ${esc(s.category)} · ${Spends.FROM[s.paid_from]}${s.bought_by ? ` · ${esc(s.bought_by)}` : ""}${s.note ? `<br>${esc(s.note)}` : ""}${s.needs_check ? `<br><span class="tag bad">check</span> ${esc(s.needs_check)}` : ""}</small><div class="acts"><button class="mini" data-flip="${s.id}">move to ${s.bucket === "setup" ? "running" : "setup"}</button><button class="mini" data-edit="${s.id}">edit</button>${s.needs_check ? `<button class="mini yes" data-fine="${s.id}">it's right</button>` : ""}</div></div><b>${rs(s.amount)}</b></div>`).join("") || `<p class="quiet">nothing here.</p>`}</div>
+    <div class="box"><h2>other money in</h2><p>events, or money from before orders were recorded here. upi that shows on the statement is already counted, so don't add it again.</p>${D.income.map(i => `<div class="it"><div><p>${esc(i.what)}</p><small>${nice(i.got_on, { year: "numeric" })} · ${i.method}</small><div class="acts"><button class="mini" data-inrm="${i.id}">remove</button></div></div><b>${rs(i.amount)}</b></div>`).join("")}<button class="mini" id="inadd">+ add</button></div>`;
+  chips(main.querySelector("[data-f]"), ["all", "running", "setup", { v: "check", t: `to check (${COSTQ().length})` }, { v: "nodate", t: `no date (${NODATE().length})` }], cfil, v => { cfil = v; costs(); });
+  $("#inadd").onclick = () => { const b = sheet("money in", "", `<label class="d-l" for="iw">what was it?</label><input class="d-in" id="iw"><label class="d-l" for="ia">amount</label><input class="d-in d-money" id="ia" inputmode="decimal"><label class="d-l" for="id">date</label><input class="d-in" type="date" id="id" value="${today()}"><div data-m></div><div class="d-big"><button class="d-b dark" data-ok>save</button></div>`), m = chips(b.querySelector("[data-m]"), ["cash", "upi"], "cash"); b.querySelector("[data-ok]").onclick = e => b.run(e.target, async () => { await rpc("books_income", { p_pin: pin, p_on: b.querySelector("#id").value, p_amount: parseFloat(b.querySelector("#ia").value), p_method: m.get(), p_what: b.querySelector("#iw").value }); await load(); }); };
+}
+function editCost(s) {
+  const b = sheet("edit this cost", "", `<label class="d-l" for="ei">what</label><input class="d-in" id="ei" value="${esc(s.item)}"><label class="d-l" for="ea">amount</label><input class="d-in d-money" id="ea" inputmode="decimal" value="${+s.amount}"><label class="d-l" for="ed">date</label><input class="d-in" type="date" id="ed" value="${s.spent_on || ""}"><span class="d-l">setup or running?</span><div data-b></div><span class="d-l">type</span><div data-c></div><div class="d-big"><button class="d-b dark" data-ok>save</button><button class="d-b soft warn" data-rm>remove this cost</button></div>`);
+  const k = chips(b.querySelector("[data-b]"), ["running", "setup"], s.bucket), c = chips(b.querySelector("[data-c]"), [...new Set([...Spends.DAILY, ...Spends.BOSS, ...Spends.SETUP, s.category])], s.category, v => k.set(Spends.SETUP.includes(v) ? "setup" : "running"));
+  b.querySelector("[data-ok]").onclick = e => b.run(e.target, async () => { await rpc("spend_edit", { p_pin: pin, p_id: s.id, p_patch: { item: b.querySelector("#ei").value, amount: parseFloat(b.querySelector("#ea").value), spent_on: b.querySelector("#ed").value, bucket: k.get(), category: c.get() } }); await load(); });
+  b.querySelector("[data-rm]").onclick = e => b.run(e.target, async () => { await rpc("spend_remove", { p_pin: pin, p_id: s.id }); await load(); });
+}
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return; const d = t.dataset, spend = i => D.spends.find(s => s.id === i);
+  const save = async f => { t.disabled = true; try { const y = scrollY; await f(); await load(); scrollTo(0, y); } catch (x) { toast(x.message); t.disabled = false; } };
+  const link = (u, o) => rpc("books_link", { p_pin: pin, p_links: [{ utr: u, order_ids: [], label: "", how: "you", ...o }] });
+  if (d.t) { tab = d.t; draw(); scrollTo(0, 0); } if (d.go) { tab = d.go; if (d.go === "costs") cfil = "check"; draw(); scrollTo(0, 0); }
+  if (d.ok && tab === "bank") save(() => link(d.ok, { order_ids: D.credits.find(c => c.utr === d.ok).order_ids }));
+  if (d.un) save(() => link(d.un, {})); if (d.lab) save(() => link(d.u, { label: d.lab }));
+  if (d.cash) { const o = D.orders.find(x => x.id === d.cash); save(() => o.paid_upi ? rpc("staff_pay", { p_pin: pin, p_id: o.id, p_upi: 0, p_cash: o.paid_upi + o.paid_cash }) : rpc("staff_set_method", { p_pin: pin, p_id: o.id, p_method: "cash" })); }
+  if (d.free) { const o = D.orders.find(x => x.id === d.free); save(async () => { if (o.paid_upi) await rpc("staff_pay", { p_pin: pin, p_id: o.id, p_upi: 0, p_cash: 0 }); await rpc("staff_finish", { p_pin: pin, p_id: o.id, p_reason: "on the house" }); }); }
+  if (d.flip) save(() => rpc("spend_edit", { p_pin: pin, p_id: d.flip, p_patch: { bucket: spend(d.flip).bucket === "setup" ? "running" : "setup" } }));
+  if (d.fine) save(() => rpc("spend_edit", { p_pin: pin, p_id: d.fine, p_patch: {} })); if (d.edit) editCost(spend(d.edit));
+  if (d.inrm) save(() => rpc("books_income_remove", { p_pin: pin, p_id: d.inrm })); if ("more" in d) { shown += 100; list(); }
+});
+async function excel() {
+  if (!window.XLSX) await new Promise((r, j) => { const s = document.createElement("script"); s.src = "/assets/vendor/xlsx.mini.min.js"; s.onload = r; s.onerror = j; document.head.append(s); });
+  const wb = XLSX.utils.book_new(), add = (n, rows, w) => { const ws = XLSX.utils.json_to_sheet(rows); ws["!cols"] = w.map(x => ({ wch: x })); if (rows.length) ws["!autofilter"] = { ref: ws["!ref"] }; XLSX.utils.book_append_sheet(wb, ws, n); };
+  add("months", D.months.map(x => ({ month: x.month, orders: x.orders, "order value": +x.sales, "upi received": +x.upi_in, "cash received": +x.cash_in, "running costs": +x.running, "left after running costs": +x.upi_in + +x.cash_in - x.running, "setup costs": +x.setup })), [10, 8, 12, 13, 13, 14, 22, 12]);
+  add("orders", D.orders.map(o => ({ date: o.day, time: ist(o.at).slice(11, 16), receipt: o.receipt, name: o.name, items: items(o), total: o.total, type: o.method === "open" ? "not decided" : o.method, "entered at": o.source === "counter" ? "counter" : "website", "upi photo": o.photo ? "yes" : "", "upi received": o.paid_upi, "cash received": o.paid_cash, "seen in bank": (linked[o.id] || []).map(c => c.utr).join(", "), status: o.status, "not paid because": o.why || "", note: o.note })), [11, 7, 18, 20, 60, 8, 11, 11, 10, 12, 13, 16, 10, 16, 30]);
+  add("costs", D.spends.map(s => ({ date: s.spent_on || "", what: s.item, amount: +s.amount, "setup or running": s.bucket, type: s.category, "paid with": Spends.FROM[s.paid_from], "bought by": s.bought_by, note: s.note })), [11, 34, 11, 16, 20, 13, 14, 40]);
+  add("bank upi", D.credits.map(c => ({ date: ist(c.at).slice(0, 16).replace("T", " "), payer: c.payer, amount: +c.amount, "upi ref": c.utr, order: (c.order_ids || []).map(i => (D.orders.find(o => o.id === i) || {}).receipt).join(", ") || c.label || "no order", checked: c.how === "check" ? "to check" : "" })), [17, 34, 9, 15, 34, 10]);
+  add("other money in", D.income.map(i => ({ date: i.got_on, what: i.what, amount: +i.amount, method: i.method })), [11, 44, 10, 8]);
+  XLSX.writeFile(wb, `0866-books-${today()}.xlsx`);
+}
+async function enter(p) {
+  try { const me = await rpc("staff_role", { p_pin: p }); if (!me || me.role !== "admin") throw new Error(me ? "the dashboard needs the admin pin." : "that pin isn't right."); pin = p; keep.set(p); $("#login").hidden = true; $("#app").hidden = false; main.innerHTML = `<p class="quiet" style="padding:40px 0">adding it all up…</p>`; await load(); }
+  catch (e) { $("#app").hidden = true; $("#login").hidden = false; $("#lerr").textContent = e.message; }
+}
+$("#login").onsubmit = e => { e.preventDefault(); $("#lerr").textContent = "checking…"; enter($("#pin").value.trim()); };
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => tab === "home" && D && home(), 250); });
+keep.get() ? enter(keep.get()) : $("#login").hidden = false;
+</script>
+</body>
+</html>

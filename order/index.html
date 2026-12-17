@@ -348,6 +348,8 @@ label.o-link { display: inline-block; font-size: 15px; color: var(--ink-soft); }
       <input id="cname" maxlength="40" autocomplete="given-name" placeholder="priya"></div>
     <div class="field"><label for="cphone">whatsapp number, for your thank-you and receipt (optional)</label>
       <input id="cphone" type="tel" inputmode="tel" maxlength="16" autocomplete="tel-national" placeholder="98765 43210"></div>
+    <div class="field"><label for="cmail">email, for our letter once a month (optional)</label>
+      <input id="cmail" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="new drinks, new beans, nothing else"></div>
     <div class="field"><label for="cnote">anything we should know? (optional)</label>
       <input id="cnote" maxlength="200" placeholder="less sweet, extra ice, oat milk…"></div>
 
@@ -683,12 +685,15 @@ $("#place").onclick = async () => {
   if (!name){ $("#err").textContent = "tell us your name, so we know whose coffee it is."; $("#cname").focus(); return; }
   const phone = cleanPhone($("#cphone").value);
   if (phone && !/^[6-9]\d{9}$/.test(phone)) { $("#err").textContent = "that whatsapp number doesn't look right. use 10 digits, or leave it empty."; $("#cphone").focus(); return; }
+  const mail = $("#cmail").value.trim();
+  if (mail && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(mail)) { $("#err").textContent = "that email doesn't look right. fix it, or leave it empty."; $("#cmail").focus(); return; }
   const items = lines().map(l => ({ id: l.m.id, qty: l.qty, size: l.size || null, addons: l.addons,
     choices: l.temp ? { temp: l.temp, bean: l.bean, bean_name: (beanOf(l.bean) || {}).name || l.bean } : undefined })); if (!items.length) return;
   const btn = $("#place"); btn.disabled = true; btn.textContent = "sending to the counter…"; $("#err").textContent = "";
   try {
     const res = await rpc("place_order", { p_name: name, p_items: items, p_method: method, p_note: $("#cnote").value.trim() });
     if (phone) { store.set("0866_phone", phone); try { await rpc("set_order_phone", { p_id: res.id, p_phone: phone }); } catch {} }
+    if (mail) { try { await rpc("letter_join", { p_email: mail, p_name: name, p_source: "order" }); } catch {} $("#cmail").value = ""; }
     store.set("0866_name", name); cart = {}; store.set("0866_cart", cart); $("#cnote").value = ""; store.set("0866_order", res.id);
     closeSheet(); renderMenu(); renderBrews(); renderMerch(); renderCart();
     location.hash = "order=" + res.id; beans();
@@ -723,21 +728,22 @@ async function showOrder(id){
   await tick(); poll = setInterval(tick, 5000);
 }
 function renderOrder(o){
+  const due = Math.max(0, o.total - (o.amount_paid || 0));   // after adding to a paid order, only the rest is owed
   let [word, msg] = STATUS[o.status] || STATUS.new;
   if (o.status === "new" && o.payment_status !== "paid") msg = "checked in. we start making it once your payment comes through.";
   if (lastStatus && lastStatus !== "ready" && o.status === "ready"){ if (navigator.vibrate) navigator.vibrate([200, 100, 200]); beans(); }
   lastStatus = o.status;
-  const key = o.status + o.payment_status + (o.utr || "") + (o.has_proof ? "p" + o.proof_at : "") + "t" + o.total + "n" + o.items.length;
+  const key = o.status + o.payment_status + (o.utr || "") + (o.has_proof ? "p" + o.proof_at : "") + "t" + due + "/" + o.total + "n" + o.items.length;
   if (last === key){ return; }
   const firstPaint = !rows; last = key;
   let pay = "";
   if (o.payment_status === "paid") pay = `<div class="o-paid"><i></i>paid. thank you.${o.receipt_no ? `<span style="margin-left:auto;font:700 13px var(--board);letter-spacing:.06em;font-style:normal">${esc(o.receipt_no)}</span>` : ""}</div>`;
   else if (o.status === "cancelled") pay = "";
-  else if (o.payment_method === "cash") pay = `<div class="o-paybox"><p class="kicker">pay first, then we start brewing</p><div class="o-amt">${rs(o.total)}</div><p class="o-help" style="margin:0">please pay cash at the counter and show order <b>${pad(o.order_no)}</b>. we start making it once you've paid.</p></div>`;
-  else pay = `<div class="o-paybox"><p class="kicker">pay first, then we start brewing</p><div class="o-amt">${rs(o.total)}</div>
+  else if (o.payment_method === "cash") pay = `<div class="o-paybox"><p class="kicker">${o.amount_paid > 0 ? "still to pay" : "pay first, then we start brewing"}</p><div class="o-amt">${rs(due)}</div><p class="o-help" style="margin:0">please pay cash at the counter and show order <b>${pad(o.order_no)}</b>. we start making it once you've paid.</p></div>`;
+  else pay = `<div class="o-paybox"><p class="kicker">${o.amount_paid > 0 ? "still to pay" : "pay first, then we start brewing"}</p><div class="o-amt">${rs(due)}</div>
       <ol class="o-steps">
         <li>scan the <b>pay here</b> qr on your table or at the counter with any upi app.</li>
-        <li>type <b>${rs(o.total)}</b> and pay. if your app asks for a note, write <b>${pad(o.order_no)}</b>.</li>
+        <li>type <b>${rs(due)}</b> and pay. if your app asks for a note, write <b>${pad(o.order_no)}</b>.</li>
         <li>send us the screenshot below. we start as soon as the payment shows up at the counter.</li>
       </ol>
       <p class="o-help" style="margin-top:14px">no qr near you? copy our upi id and pay to it in any upi app:</p>
@@ -757,9 +763,9 @@ function renderOrder(o){
           <input id="utr" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="e.g. 4321 0987 6543"></div>
         <button class="btn ghost" type="submit">send reference</button><p class="o-err" id="utrErr" role="alert"></p>
       </form>
-      <details><summary>someone else paying? show them a qr to scan</summary><div id="qr"></div><p class="o-help" style="text-align:center">they scan it and enter <b>${rs(o.total)}</b>.</p></details></div>`;
+      <details><summary>someone else paying? show them a qr to scan</summary><div id="qr"></div><p class="o-help" style="text-align:center">they scan it and enter <b>${rs(due)}</b>.</p></details></div>`;
   $("#orderBox").innerHTML = `
-    <p class="kicker">order ${pad(o.order_no)} · ${o.payment_method === "upi" ? "upi" : "cash"}${o.receipt_no ? ` · ${esc(o.receipt_no)}` : ""}</p>
+    <p class="kicker">order ${pad(o.order_no)} · ${o.method_set === false ? "pay at the counter" : o.payment_method === "upi" ? "upi" : "cash"}${o.receipt_no ? ` · ${esc(o.receipt_no)}` : ""}</p>
     <p class="o-hi">hi ${esc(o.customer_name)}.</p>
     <div class="pass o-pass">
       <div class="pass-main">

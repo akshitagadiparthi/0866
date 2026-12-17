@@ -1,0 +1,53 @@
+/* pop-up sheets, the new-order alarm and the spends form. used by the counter, /petty and the dashboard */
+.d-sheet { position: fixed; inset: 0; z-index: 110; background: rgba(31,13,8,.72); display: grid; place-items: end center; overflow: auto; }
+.d-box { width: 100%; max-width: 560px; max-height: 94dvh; overflow: auto; background: #FFFCF6; color: var(--ink); border-radius: 20px 20px 0 0; padding: 20px 20px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px rgba(0,0,0,.35); }
+@media (min-width: 640px) { .d-sheet { place-items: center; padding: 20px; } .d-box { border-radius: 20px; } }
+.d-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+.d-head h3 { font-size: 30px; margin: 0; }
+.d-x { flex: none; width: 44px; height: 44px; margin: -6px -8px 0 0; border: 0; background: none; color: var(--ink); font-size: 30px; line-height: 1; cursor: pointer; }
+.d-sub { margin: 0 0 14px; color: var(--ink-soft); font-size: 17px; line-height: 1.4; }
+.d-big { display: grid; gap: 10px; margin: 12px 0; }
+.d-big.two { grid-template-columns: 1fr 1fr; }
+.d-b { min-height: 64px; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--ink); background: none; color: var(--ink); font: inherit; font-size: 20px; line-height: 1.2; cursor: pointer; text-transform: inherit; }
+.d-b small { display: block; font-size: 14px; color: inherit; opacity: .8; }
+.d-b.go { background: #2F6E3B; border-color: #2F6E3B; color: #fff; }
+.d-b.dark { background: var(--ink); color: var(--paper); }
+.d-b.soft { border: 1px solid rgba(57,24,15,.35); min-height: 52px; font-size: 17px; }
+.d-b.warn { border-color: var(--red); color: var(--red); }
+.d-b:disabled { opacity: .45; cursor: default; }
+.d-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.d-chips button { min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 1px solid rgba(57,24,15,.45); background: none; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; text-transform: inherit; }
+.d-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.d-l { display: block; font-size: 15px; color: var(--ink-soft); margin: 10px 0 4px; }
+.d-in { width: 100%; font: inherit; font-size: 20px; padding: 10px 12px; min-height: 50px; border: 1px solid rgba(57,24,15,.4); border-radius: 12px; background: #fff; color: var(--ink); text-transform: none; }
+.d-in:focus { outline: 2px solid var(--red); outline-offset: 1px; }
+.d-money { font-size: 30px; font-family: var(--board); font-weight: 700; }
+.d-err { color: var(--red); min-height: 1.4em; margin: 6px 0 0; font-size: 16px; }
+.d-hide { display: none !important; }
+
+/* new order alarm: covers the whole screen until someone accepts */
+.d-alarm { position: fixed; inset: 0; z-index: 200; display: none; flex-direction: column; background: var(--mango); color: var(--ink); padding: calc(18px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom)); text-align: center; overflow: auto; }
+.d-alarm.on { display: flex; animation: d-flash .9s steps(1) infinite; }
+@keyframes d-flash { 0% { background: var(--mango); } 50% { background: #FFFCF6; } }
+@media (prefers-reduced-motion: reduce) { .d-alarm.on { animation-duration: 2.4s; } }
+.d-alarm .k { font: 700 18px var(--board); letter-spacing: .18em; text-transform: uppercase; margin: 0; }
+.d-alarm .no { font: 700 clamp(110px, 34vw, 210px)/.9 var(--board); margin: 4px 0 0; }
+.d-alarm .who { font: italic 500 34px/1.1 var(--display); margin: 4px 0 12px; word-break: break-word; }
+.d-alarm ul { list-style: none; margin: 0 auto auto; padding: 0; width: 100%; max-width: 560px; text-align: left; }
+.d-alarm li { display: flex; justify-content: space-between; gap: 14px; font-size: 25px; line-height: 1.2; font-weight: 500; padding: 9px 0; border-top: 1px solid rgba(57,24,15,.35); }
+.d-alarm li small { display: block; font: 700 15px var(--board); letter-spacing: .05em; text-transform: uppercase; }
+.d-alarm .pay { font: 700 20px var(--board); letter-spacing: .06em; text-transform: uppercase; margin: 14px 0; }
+.d-alarm .ok { width: 100%; max-width: 560px; margin: 0 auto; min-height: 92px; border: 0; border-radius: 20px; background: #2F6E3B; color: #fff; font: 700 30px var(--board); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.d-offline { position: sticky; top: 0; z-index: 45; background: var(--red); color: #fff; text-align: center; padding: 10px 16px; font-weight: 600; }
+
+/* spends */
+.sp-card { background: #FFFCF6; border: 1px solid rgba(57,24,15,.16); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+.sp-card h3 { margin: 0 0 4px; font-size: 28px; }
+.sp-amt { display: flex; align-items: center; gap: 10px; }
+.sp-amt span { font: 700 34px var(--board); }
+.sp-row { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid rgba(57,24,15,.14); }
+.sp-row b { font-family: var(--board); font-size: 20px; white-space: nowrap; }
+.sp-row p { margin: 0; font-size: 18px; line-height: 1.25; word-break: break-word; }
+.sp-row small { color: var(--ink-soft); font-size: 14.5px; line-height: 1.35; display: block; margin-top: 2px; }
+.sp-row button { background: none; border: 0; padding: 6px 0; font: inherit; font-size: 14.5px; color: var(--ink-soft); text-decoration: underline; cursor: pointer; text-transform: inherit; }
+.sp-photo { max-width: 100%; border-radius: 12px; margin: 10px auto 0; }
