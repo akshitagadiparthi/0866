@@ -1,0 +1,111 @@
+/* 0866° — matcha season. Loaded only while data/config.js works out the season as "matcha". */
+:root {
+  --matcha: #7C9B3E;
+  --matcha-mid: #4E6B2E;
+  --matcha-deep: #2F4A26;
+  --matcha-night: #23381D;
+  --foam: #E3EAC8;
+  --s-ink: var(--matcha-mid); --s-acc: var(--matcha); --s-acc2: var(--matcha-deep);
+}
+
+/* the thin ribbon above the header */
+.season-ribbon {
+  display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 9px var(--gutter, 20px); background: var(--matcha-deep); color: var(--foam);
+  border-bottom: 2px solid var(--matcha);
+  font-family: var(--board); font-weight: 700; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase;
+  text-decoration: none; text-align: center; line-height: 1.4; position: relative; z-index: 41;
+}
+.season-ribbon:hover { background: var(--matcha-night); color: var(--foam); }
+.season-ribbon .sf, .season-ribbon b { color: #B7CF78; }
+.season-ribbon b { white-space: nowrap; }
+@media (max-width: 640px) { .season-ribbon .long { display: none; } }
+
+/* home: one line under "coffee, mostly cold." */
+.matcha-hero { font-family: var(--display); font-style: italic; color: var(--matcha-mid); font-size: clamp(18px, 2vw, 24px); margin: 8px 0 0; animation: fadeup 1s ease 2s both; }
+
+/* home: the matcha band */
+.matcha-sec { background: var(--matcha-deep); color: var(--paper); position: relative; z-index: 1; overflow: hidden; }
+.matcha-sec::before { /* the zig-zag a whisk makes, along the top edge */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; pointer-events: none; opacity: .9;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 3 L7 11 L14 3 L21 11 L28 3' fill='none' stroke='%239BB85A' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
+}
+.matcha-sec .kicker { color: #B7CF78; }
+.matcha-sec .say { color: var(--paper); }
+.matcha-sec p { color: rgba(241,234,219,.86); }
+.matcha-sec .btn { background: var(--foam); color: var(--matcha-deep); border-color: var(--foam); }
+.matcha-sec .btn:hover { background: #B7CF78; border-color: #B7CF78; color: var(--matcha-night); }
+.matcha-sec .btn.ghost { background: transparent; color: var(--paper); border-color: var(--paper); }
+.matcha-sec .btn.ghost:hover { background: var(--paper); color: var(--matcha-deep); }
+.matcha-sec .board { --u: 19.4; --tmin: 12px; --tmax: 28px; margin-top: 24px; background: var(--matcha-night); border-color: var(--matcha); box-shadow: 0 0 0 8px #18270F, 0 30px 60px -30px rgba(0,0,0,.6); }
+.matcha-sec .tile { background: var(--foam); color: var(--matcha-deep); }
+.matcha-sec .tile.empty { background: transparent; box-shadow: inset 0 0 0 1px rgba(183,207,120,.28); }
+.matcha-sec .board-row + .board-row { border-top-color: rgba(183,207,120,.3); }
+.matcha-gate { font-size: 15px !important; font-family: var(--board) !important; font-style: normal !important; letter-spacing: .16em; color: #B7CF78; }
+.matcha-note { font-family: var(--display); font-style: italic; font-size: 17px; margin-top: 14px; }
+
+/* the pop-up poster */
+.matcha-poster { margin: 0; justify-self: center; width: min(440px, 100%); }
+.matcha-poster img { width: 100%; border-radius: 6px; transform: rotate(-2deg); box-shadow: 0 0 0 10px #F1EADB, 0 40px 70px -30px rgba(0,0,0,.6); transition: transform .5s cubic-bezier(.3,1.5,.5,1); }
+.matcha-poster img:hover { transform: rotate(0) scale(1.02); }
+@media (max-width: 860px) { .matcha-poster { width: min(340px, 86%); margin-bottom: 8px; } }
+
+/* the glass that pours itself (not on the page during the pop-up; kept for later) */
+.matcha-glass-wrap { display: grid; place-items: center; }
+.matcha-glass { width: min(300px, 70vw); height: auto; overflow: visible; filter: drop-shadow(0 30px 40px rgba(0,0,0,.25)); }
+.matcha-glass .mg-milk, .matcha-glass .mg-tea, .matcha-glass .mg-cloud, .matcha-glass .mg-stream, .matcha-glass .mg-ice, .matcha-glass .mg-straw { transform-box: view-box; }
+.matcha-glass .mg-milk { transform-origin: 130px 334px; transform: scaleY(0); }
+.matcha-glass .mg-ice { opacity: 0; transform: translateY(150px); }
+.matcha-glass .mg-stream { transform-origin: 130px 0; transform: scaleY(0); }
+.matcha-glass .mg-tea { transform-origin: 130px 154px; transform: scaleY(0); }
+.matcha-glass .mg-cloud { opacity: 0; transform-origin: 130px 150px; transform: scaleY(.2); }
+.matcha-glass .mg-straw { opacity: 0; transform: translate(10px, -60px); }
+.matcha-glass.go .mg-milk { animation: mg-milk 1s cubic-bezier(.3,.7,.4,1) .1s forwards; }
+.matcha-glass.go .mg-ice { animation: mg-ice .9s cubic-bezier(.3,1.5,.5,1) .6s forwards; }
+.matcha-glass.go .mg-stream { animation: mg-stream 2.2s ease 1.3s forwards; }
+.matcha-glass.go .mg-tea { animation: mg-tea 1.6s ease 1.6s forwards; }
+.matcha-glass.go .mg-cloud { animation: mg-cloud 2.6s ease 1.9s forwards; }
+.matcha-glass.go .mg-straw { animation: mg-straw .8s cubic-bezier(.3,1.4,.5,1) 3.6s forwards; }
+.matcha-glass.done .mg-milk, .matcha-glass.done .mg-tea { transform: none; }
+.matcha-glass.done .mg-ice { opacity: 1; transform: none; }
+.matcha-glass.done .mg-cloud { opacity: 1; transform: none; }
+.matcha-glass.done .mg-straw { opacity: 1; transform: none; }
+@keyframes mg-milk { to { transform: scaleY(1); } }
+@keyframes mg-ice { to { opacity: 1; transform: none; } }
+@keyframes mg-stream { 0% { transform: scaleY(0); transform-origin: 130px 0; } 25% { transform: scaleY(1); transform-origin: 130px 0; } 75% { transform: scaleY(1); transform-origin: 130px 150px; } 100% { transform: scaleY(0); transform-origin: 130px 150px; } }
+@keyframes mg-tea { to { transform: scaleY(1); } }
+@keyframes mg-cloud { to { opacity: 1; transform: none; } }
+@keyframes mg-straw { to { opacity: 1; transform: none; } }
+
+/* the pop-up: whisk, foam, steam */
+.s-pop-matcha .s-pop-body .kicker { color: var(--matcha-mid); }
+.s-pop-matcha .s-pop-body h2 { color: var(--matcha-deep); }
+.s-pop-matcha .btn { background: var(--matcha-deep); border-color: var(--matcha-deep); color: var(--foam); }
+.s-pop-matcha .btn:hover { background: var(--matcha-mid); border-color: var(--matcha-mid); }
+.s-pop-matcha .mw-tea { fill: #5E7D2C; }
+.s-pop-matcha .mw-bub { transform-box: fill-box; transform-origin: center; transform: scale(0); opacity: 0; }
+.s-pop-matcha .mw-whisk, .s-pop-matcha .mw-lift { transform-box: view-box; }
+.s-pop-matcha .mw-lift { transform-origin: 190px 64px; }
+.s-pop-matcha .mw-steam { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0; stroke-dasharray: 60; stroke-dashoffset: 60; }
+.s-pop-matcha .mw-leaf { transform-box: fill-box; transform-origin: 80% 60%; }
+.s-pop-matcha.play .mw-whisk { animation: mw-whisk .18s ease-in-out .5s 14 alternate both; }
+.s-pop-matcha.play .mw-lift { animation: mw-lift .8s cubic-bezier(.4,1.4,.5,1) 3s forwards; }
+.s-pop-matcha.play .mw-tea { animation: mw-tea 2.6s ease .5s forwards; }
+.s-pop-matcha.play .mw-bub { animation: mw-bub .5s cubic-bezier(.3,1.6,.5,1) forwards; }
+.s-pop-matcha.play .mw-steam { animation: mw-steam 2.8s ease-out 3.4s infinite; }
+.s-pop-matcha.play .s2 { animation-delay: 3.9s; }
+.s-pop-matcha.play .s3 { animation-delay: 4.4s; }
+.s-pop-matcha.play .mw-leaf { animation: mw-leaf 3.2s ease-in-out infinite alternate; }
+.s-pop-matcha.play .mw-leaf.two { animation-delay: -1.4s; }
+@keyframes mw-whisk { 0% { transform: translateX(-26px) rotate(-5deg); } 100% { transform: translateX(26px) rotate(5deg); } }
+@keyframes mw-lift { to { transform: translate(118px, 44px) rotate(-22deg); } }
+@keyframes mw-tea { to { fill: #9DBB5A; } }
+@keyframes mw-bub { to { transform: scale(1); opacity: 1; } }
+@keyframes mw-steam { 0% { opacity: 0; stroke-dashoffset: 60; transform: translateY(6px); } 30% { opacity: .85; } 100% { opacity: 0; stroke-dashoffset: -60; transform: translateY(-14px); } }
+@keyframes mw-leaf { to { transform: rotate(9deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .s-pop-matcha .mw-bub { transform: none; opacity: 1; animation: none !important; }
+  .s-pop-matcha .mw-tea { fill: #9DBB5A; animation: none !important; }
+  .s-pop-matcha .mw-lift { transform: translate(118px, 44px) rotate(-22deg); animation: none !important; }
+  .s-pop-matcha .mw-whisk, .s-pop-matcha .mw-steam, .s-pop-matcha .mw-leaf { animation: none !important; }
+}

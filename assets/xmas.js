@@ -46,7 +46,7 @@
   /* ── ribbon above the header (not on the order screens themselves) ── */
   if (page && page !== "order") {
     const r = document.createElement("a");
-    r.className = "xmas-ribbon"; r.href = "/order/#christmas";
+    r.className = "xmas-ribbon"; r.href = "/order/#season";
     r.innerHTML = `<span class="sf" aria-hidden="true">✶</span><span>the christmas menu has landed<span class="long">: white chocolate mocha, peppermint latte, egg nog and hot chocolate</span></span><b>order →</b>`;
     document.body.prepend(r);
   }
@@ -73,7 +73,7 @@
         <p class="kicker">christmas at 0866°</p>
         <p class="say">the christmas<br>flight.</p>
         <p class="measure" id="xmasLine">four iced christmas specials and one proper hot chocolate. the regulars are all still on the menu.</p>
-        <div class="btn-row" style="margin-top:22px"><a class="btn" href="/order/#christmas">order from your seat →</a><a class="btn ghost" href="/menu.html">see the menu</a></div>
+        <div class="btn-row" style="margin-top:22px"><a class="btn" href="/order/#season">order from your seat →</a><a class="btn ghost" href="/menu.html">see the menu</a></div>
       </div>
       <div class="reveal d1"><div class="board" id="xmasBoard"><div class="board-top"><span class="board-title">departures</span><span class="board-title" style="font-size:15px;font-family:var(--board);font-style:normal;letter-spacing:.16em;color:var(--bronze-soft)">CHRISTMAS</span></div></div>
         <p class="xmas-note" id="xmasNote"></p></div>
@@ -94,7 +94,7 @@
     B.keepAlive(board, rows, words, 5600);
     document.getElementById("xmasNote").textContent = "prices in ₹. all iced, except the hot chocolate.";
   };
-  fetch("/sb/rest/v1/menu_items?select=name,price,available&category=eq.holiday&order=sort.asc", { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })
+  fetch("/sb/rest/v1/menu_items?select=name,price,available&category=eq.holiday&season=eq.christmas&order=sort.asc", { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(items => { const l = items.filter(i => i.available).map(i => [i.name, i.price]); draw(l.length ? l : FALLBACK); })
     .catch(() => draw(FALLBACK));

@@ -11,11 +11,11 @@
 <link rel="stylesheet" href="assets/style.css">
 <script src="data/config.js"></script>
 <title>menu — 0866°</title>
-<meta name="description" content="the menu at 0866°, vijayawada. coffee, christmas specials, waffles and merch, with live prices. order from your seat.">
+<meta name="description" content="the menu at 0866°, vijayawada. coffee, seasonal specials, waffles and merch, with live prices. order from your seat.">
 <meta property="og:site_name" content="0866°">
 <meta property="og:type" content="website">
 <meta property="og:title" content="menu — 0866°">
-<meta property="og:description" content="the menu at 0866°, vijayawada. coffee, christmas specials, waffles and merch, with live prices. order from your seat.">
+<meta property="og:description" content="the menu at 0866°, vijayawada. coffee, seasonal specials, waffles and merch, with live prices. order from your seat.">
 <meta property="og:url" content="https://www.0866.in/menu.html">
 <meta property="og:image" content="https://www.0866.in/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -58,10 +58,14 @@
   <section style="padding-top:0">
     <div class="wrap">
       <div id="holidaySec" style="display:none;margin-bottom:clamp(56px,8vw,96px)">
-        <p class="kicker xmas-kicker">christmas · for december</p>
-        <h2>the christmas flight.</h2>
-        <p class="lede" style="max-width:26em">four iced specials for the season, and one proper hot chocolate.</p>
-        <ol class="m-list xmas-list" id="holidayList"></ol>
+        <p class="kicker season-kicker" id="seaKicker"></p>
+        <h2 id="seaTitle"></h2>
+        <p class="lede" style="max-width:26em" id="seaLede"></p>
+        <ol class="m-list season-list" id="holidayList"></ol>
+        <div class="season-split" id="seaSplit" hidden>
+          <div class="season-col"><p class="season-side" id="seaSideA"></p><ol class="m-list season-list" id="seaA"></ol></div>
+          <div class="season-col flowers"><p class="season-side" id="seaSideB"></p><ol class="m-list season-list" id="seaB"></ol></div>
+        </div>
       </div>
       <p class="kicker">coffee</p>
       <ol class="m-list" id="coffee"><li class="m-skel"></li><li class="m-skel"></li><li class="m-skel"></li></ol>
@@ -99,18 +103,32 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const rs = n => "₹" + Number(n).toLocaleString("en-IN");
   const pad = n => String(n).padStart(2, "0");
-  fetch(`${SB}/rest/v1/menu_items?select=id,name,description,price,tag,category,emoji,kitchen_name,image,available,sizes,sold_out_sizes&order=sort.asc,created_at.asc`,
+  fetch(`${SB}/rest/v1/menu_items?select=id,name,description,price,tag,category,season,side,emoji,kitchen_name,image,available,sizes,sold_out_sizes&order=sort.asc,created_at.asc`,
         { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(items => {
-      const food = items.filter(m => m.category === "food"), coffee = items.filter(m => !["merch", "brew", "food", "holiday"].includes(m.category)), holiday = items.filter(m => m.category === "holiday"), merch = items.filter(m => m.category === "merch"), brew = items.filter(m => m.category === "brew");
-      if (holiday.length) { document.getElementById("holidaySec").style.display = "";
-        document.getElementById("holidayList").innerHTML = holiday.map((m, i) => `
-        <li class="m-row${m.available ? "" : " m-out"}">
-          <div class="m-code"><span class="xmas-star" aria-hidden="true">✶</span> 0866·x${i + 1}${m.tag ? `<span class="m-tag">${esc(m.tag)}</span>` : ""}</div>
+      const food = items.filter(m => m.category === "food"), coffee = items.filter(m => !["merch", "brew", "food", "holiday"].includes(m.category)), holiday = items.filter(m => m.category === "holiday" && m.season === (window.SITE || {}).season), merch = items.filter(m => m.category === "merch"), brew = items.filter(m => m.category === "brew");
+      /* this season's specials (data/config.js → season). while previewing a season with nothing on the menu yet, example rows show the layout */
+      const SEA = (window.SITE || {}).seasonInfo, samples = SEA && !holiday.length && window.SITE.preview && SEA.samples
+        ? SEA.samples.map(x => ({ name: x[0], description: x[1], side: x[2], sample: true })) : null;
+      const list = holiday.length ? holiday : samples || [];
+      if (SEA && list.length) { document.getElementById("holidaySec").style.display = "";
+        document.getElementById("seaKicker").textContent = SEA.kicker || ""; document.getElementById("seaTitle").textContent = SEA.title || ""; document.getElementById("seaLede").textContent = SEA.lede || "";
+        const row = (m) => { const i = list.indexOf(m); return `
+        <li class="m-row${m.sample || m.available ? "" : " m-out"}">
+          <div class="m-code"><span class="season-star" aria-hidden="true">${SEA.star || ""}</span> 0866·${SEA.code || "s"}${i + 1}${m.sample ? `<span class="m-tag">example</span>` : m.tag ? `<span class="m-tag">${esc(m.tag)}</span>` : ""}</div>
           <div><h3 class="m-name">${esc(m.name)}</h3><p class="m-desc">${esc(m.description)}</p></div>
-          <div class="m-side"><span class="m-price">${rs(m.price)}</span>${m.available ? `<a class="btn ghost" href="order/?add=${m.id}">order</a>` : `<span class="m-outtag">sold out</span>`}</div>
-        </li>`).join(""); }
+          <div class="m-side">${m.sample ? `<span class="m-price">₹ —</span>` : `<span class="m-price">${rs(m.price)}</span>${m.available ? `<a class="btn ghost" href="order/?add=${m.id}">order</a>` : `<span class="m-outtag">sold out</span>`}`}</div>
+        </li>`; };
+        if (SEA.split) {   /* two columns (matcha: regular | seasonal, valentine's: coffee | flowers), combos first */
+          const [[A, AL], [Bk, BL]] = SEA.sides;
+          document.getElementById("seaSideA").textContent = AL; document.getElementById("seaSideB").textContent = BL;
+          const part = s => list.filter(m => (m.side || A) === s);
+          document.getElementById("holidayList").innerHTML = part("two-go").map(row).join("");
+          document.getElementById("seaSplit").hidden = false;
+          document.getElementById("seaA").innerHTML = part(A).map(row).join("");
+          document.getElementById("seaB").innerHTML = part(Bk).map(row).join("");
+        } else document.getElementById("holidayList").innerHTML = list.map(row).join(""); }
       if (brew.length) { document.getElementById("brewSec").style.display = "";
         document.getElementById("brewList").innerHTML = brew.map((m, i) => `
         <li class="m-row pop-${POPS[(i + 3) % POPS.length]}${m.available ? "" : " m-out"}">

@@ -116,7 +116,7 @@ function render(o){
         ${o.utr ? `<dt>upi ref.</dt><dd>${esc(o.utr)}</dd>` : ""}
       </dl>
       <hr class="r-cut">
-      <p class="r-note">${cancelled ? "this order was cancelled." : (window.SITE || {}).season === "christmas" ? "thank you for coming in. merry christmas, from all of us at the counter." : "thank you for coming in. see you tomorrow."}</p>
+      <p class="r-note">${cancelled ? "this order was cancelled." : (((window.SITE || {}).seasonInfo || {}).receipt || "thank you for coming in. see you tomorrow.")}</p>
       <div class="barcode" aria-hidden="true"></div>
       <p class="r-small">zero eight double six · coffee, mostly cold.${paid ? "" : "<br>this receipt updates on its own once payment is confirmed."}</p>
     </article>

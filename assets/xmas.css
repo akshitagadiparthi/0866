@@ -4,6 +4,7 @@
   --pine-deep: #21402F;
   --gold: #C9A24B;
   --snow: #9FB4C9;
+  --s-ink: var(--pine); --s-acc: var(--gold);   /* for the shared season bits in style.css */
 }
 
 /* falling snow: drawn on one canvas above the page, never in the way of a tap */
@@ -51,6 +52,3 @@
 .xmas-kicker { color: var(--pine) !important; }
 .xmas-star { color: var(--gold); }
 
-/* order page tab */
-.o-tabs button[data-tab="christmas"][aria-selected="true"] { background: var(--pine); border-color: var(--pine); color: var(--paper); }
-.o-tabs button[data-tab="christmas"] { border-color: var(--pine); color: var(--pine); }

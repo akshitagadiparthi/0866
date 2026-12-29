@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500;1,6..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/data/config.js"></script>
-<script>/* seasonal look, switched in data/config.js */ if ((window.SITE || {}).season === "christmas") { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/xmas.css"; document.head.append(l); }</script>
+<script>/* seasonal look, switched in data/config.js */ { const z = (window.SITE || {}).seasonInfo; if (z) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = z.css; document.head.append(l); } }</script>
 <title>order — 0866°</title>
 <meta name="description" content="order at 0866°, vijayawada. pick your coffee, pay by upi or cash, and we'll call your number.">
 <meta property="og:site_name" content="0866°">
@@ -279,18 +279,22 @@ label.o-link { display: inline-block; font-size: 15px; color: var(--ink-soft); }
     </div>
   </header>
   <nav class="o-tabs" id="tabs" aria-label="menu sections"><div class="wrap"><div class="o-tabs-row" role="tablist">
-    <button role="tab" data-tab="christmas" aria-selected="false" hidden><span class="xmas-star" aria-hidden="true">✶</span> christmas<span class="c"></span></button>
+    <button role="tab" data-tab="season" aria-selected="false" hidden><span class="season-star" aria-hidden="true" id="seaStar"></span> <span id="seaTab">specials</span><span class="c"></span></button>
     <button role="tab" data-tab="coffee" aria-selected="true">coffee<span class="c"></span></button>
     <button role="tab" data-tab="brews" aria-selected="false">slow bar<span class="c"></span></button>
     <button role="tab" data-tab="food" aria-selected="false" hidden>waffles &amp; food<span class="c"></span></button>
     <button role="tab" data-tab="merch" aria-selected="false">merch<span class="c"></span></button>
   </div></div></nav>
-  <section class="o-panel" id="christmas" hidden>
+  <section class="o-panel" id="season" hidden>
     <div class="wrap">
-      <p class="kicker xmas-kicker">christmas · for december</p>
-      <h2>the christmas flight.</h2>
-      <p class="lede" style="max-width:26em">four iced specials and one proper hot chocolate, for the season. the regulars are all under coffee.</p>
-      <ol class="o-menu xmas-list" id="holidayMenu" style="margin-top:22px"></ol>
+      <p class="kicker season-kicker" id="seaKicker"></p>
+      <h2 id="seaTitle"></h2>
+      <p class="lede" style="max-width:26em" id="seaLede"></p>
+      <ol class="o-menu season-list" id="holidayMenu" style="margin-top:22px"></ol>
+      <div class="season-split" id="seaSplit" hidden>
+        <div class="season-col"><p class="season-side" id="seaSideA"></p><ol class="o-menu season-list" id="seaA"></ol></div>
+        <div class="season-col flowers"><p class="season-side" id="seaSideB"></p><ol class="o-menu season-list" id="seaB"></ol></div>
+      </div>
     </div>
   </section>
   <section class="o-panel" id="coffee">
@@ -404,7 +408,7 @@ function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("sh
   set(); setInterval(set, 60000);
 })();
 (function ticker(){
-  const items = [...((window.SITE || {}).season === "christmas" ? ["merry christmas", "the christmas menu has landed", "merry season"] : []), "now boarding", "order from your seat", "pay by upi or cash", "we'll call your number", "vijayawada 0866", "7:30 am to 10 pm, every day"];
+  const items = [...(((window.SITE || {}).seasonInfo || {}).ticker || []), "now boarding", "order from your seat", "pay by upi or cash", "we'll call your number", "vijayawada 0866", "7:30 am to 10 pm, every day"];
   const run = items.map(t => `<span>${t}<b>◆</b></span>`).join("");
   $("#ticker").innerHTML = `<div class="ticker-track" aria-hidden="true">${run}${run}${run}${run}</div>`;
 })();
@@ -456,9 +460,9 @@ const addonInfo = (m, keys) => keys.map(k => (m.addons || []).find(a => a.key ==
 
 async function loadMenu(){
   try {
-    const r = await fetch(`${SB}/rest/v1/menu_items?select=id,name,description,price,tag,category,kitchen_name,emoji,image,image_full,sizes,sold_out_sizes,available,addons,choices&order=sort.asc,created_at.asc`, { headers: H });
+    const r = await fetch(`${SB}/rest/v1/menu_items?select=id,name,description,price,tag,category,season,side,kitchen_name,emoji,image,image_full,sizes,sold_out_sizes,available,addons,choices&order=sort.asc,created_at.asc`, { headers: H });
     if (!r.ok) throw 0;
-    menu = await r.json();
+    menu = (await r.json()).filter(m => m.category !== "holiday" || (SEA && m.season === SITE_SEASON));   // specials only show in their own season
     for (const k in cart) { const { id, size, addons, temp, bean } = splitKey(k), m = menu.find(x => x.id === id);
       if (!m || ((m.sizes || []).length ? !m.sizes.includes(size) : size) || addonInfo(m, addons).length !== addons.length
           || ((m.choices || []).length && (!temp || !beanOf(bean)))) delete cart[k]; }
@@ -468,7 +472,7 @@ async function loadMenu(){
       history.replaceState(null, "", location.pathname + location.hash);
       const m = menu.find(x => x.id === add);
       if (m && m.category === "brew") { if (m.available) bsel.method = m.id; setTimeout(() => showTab("brews"), 50); }
-      else if (m && m.available && !(m.sizes || []).length) { cart[add] = Math.min((cart[add] || 0) + 1, 20); setTimeout(() => { if (m.category === "food") showTab("food"); if (m.category === "holiday") showTab("christmas"); toast(`added ${m.name}`); }, 300); }
+      else if (m && m.available && !(m.sizes || []).length) { cart[add] = Math.min((cart[add] || 0) + 1, 20); setTimeout(() => { if (m.category === "food") showTab("food"); if (m.category === "holiday") showTab("season"); toast(`added ${m.name}`); }, 300); }
       else if (m && (m.sizes || []).length) setTimeout(() => showTab("merch"), 50);
     }
     store.set("0866_cart", cart);
@@ -490,6 +494,16 @@ const isOut = l => !l.m.available || (l.size && (l.m.sold_out_sizes || []).inclu
 
 const coffee = () => menu.filter(m => !["merch", "brew", "food", "holiday"].includes(m.category));
 const holiday = () => menu.filter(m => m.category === "holiday");
+/* the season of the moment comes from data/config.js (season + calendar) */
+const SITE_SEASON = (window.SITE || {}).season || "", SEA = (window.SITE || {}).seasonInfo || null, PREVIEW = !!(window.SITE || {}).preview;
+if (SEA) { $("#seaStar").textContent = SEA.star || ""; $("#seaTab").textContent = SEA.tab; $("#seaKicker").textContent = SEA.kicker || ""; $("#seaTitle").textContent = SEA.title || ""; $("#seaLede").textContent = SEA.lede || ""; }
+/* previewing a season before its drinks are on the menu: example rows, so the layout can be seen. they can't be ordered */
+const sampleRow = (s, i) => `
+    <li class="o-item season-sample">
+      <div class="o-code">${SEA.star || ""} 0866·${SEA.code || "s"}${i + 1}<span class="o-tag">example</span></div>
+      <div><h3 class="o-name">${esc(s[0])}</h3><p class="o-desc">${esc(s[1])}</p></div>
+      <div class="o-side"><span class="o-price">₹ —</span></div>
+    </li>`;
 const food = () => menu.filter(m => m.category === "food");
 const brews = () => menu.filter(m => m.category === "brew");
 function renderBrews(){
@@ -499,11 +513,12 @@ function renderBrews(){
   if (bsel.method && !list.find(m => m.id === bsel.method && m.available)) bsel.method = null;
   if (bsel.bean && (beanOut(bsel.bean) || !beanOf(bsel.bean))) bsel.bean = null;
   const base = (list.find(m => m.id === bsel.method) || list[0]).price;
+  const low = Math.min(...list.map(m => m.price));   // a method that costs more (siphon) shows the difference on its button
   const price = base + (bsel.bean ? beanPrem(bsel.bean) : 0);
   const temps = (((list[0].choices || []).find(c => c.key === "temp") || {}).options) || ["hot", "iced"];
   $("#brewBox").innerHTML = `
     <div class="o-bstep"><p class="o-blabel"><i>1</i>method</p><div class="o-bopts">${list.map(m => `
-      <button class="o-bopt" data-bmethod="${m.id}" aria-pressed="${bsel.method === m.id}"${m.available ? "" : " disabled"}><b>${esc(m.name)}</b><small>${m.available ? esc(m.description) : "sold out today"}</small></button>`).join("")}</div></div>
+      <button class="o-bopt" data-bmethod="${m.id}" aria-pressed="${bsel.method === m.id}"${m.available ? "" : " disabled"}><b>${esc(m.name)}</b><small>${m.available ? esc(m.description) : "sold out today"}</small>${m.price > low ? `<span class="prem">+${rs(m.price - low)}</span>` : ""}</button>`).join("")}</div></div>
     <div class="o-bstep"><p class="o-blabel"><i>2</i>hot or iced</p><div class="o-bopts two">${temps.map(t => `
       <button class="o-bopt" data-btemp="${esc(t)}" aria-pressed="${bsel.temp === t}"><b>${esc(t)}</b></button>`).join("")}</div></div>
     <div class="o-bstep"><p class="o-blabel"><i>3</i>beans</p><div class="o-bopts">${beansOnBoard.map(b => `
@@ -519,9 +534,23 @@ function brewBag(){
 const merch = () => menu.filter(m => m.category === "merch");
 function renderMenu(){
   $("#menu").innerHTML = coffee().map((m, i) => itemRow(m, i, `0866·${pad(i + 1)}`, 0)).join("") || `<li class="o-item"><p class="o-desc">nothing on the menu right now.</p></li>`;
-  const h = holiday();
-  showTabBtn("christmas", h.length);
-  $("#holidayMenu").innerHTML = h.map((m, i) => itemRow(m, i, `✶ 0866·x${i + 1}`, 0)).join("");
+  const h = holiday(), samples = !h.length && PREVIEW && SEA && SEA.samples ? SEA.samples : null;
+  showTabBtn("season", SEA && (h.length || samples));
+  if (SEA) {
+    const code = (i) => `${SEA.star || ""} 0866·${SEA.code || "s"}${i + 1}`;
+    if (SEA.split) {   /* two columns (matcha: regular | seasonal, valentine's: coffee | flowers), with any combo across the top */
+      $("#seaSplit").hidden = false;
+      const [[A, AL], [Bk, BL]] = SEA.sides;
+      $("#seaSideA").textContent = AL; $("#seaSideB").textContent = BL;
+      const sideOf = x => samples ? (x[2] || A) : (x.side || A);
+      const list = samples || h, part = s => list.filter(x => sideOf(x) === s);
+      const row = (x, i) => samples ? sampleRow(x, list.indexOf(x)) : itemRow(x, list.indexOf(x), code(list.indexOf(x)), 0);
+      $("#holidayMenu").innerHTML = part("two-go").map(row).join("");
+      $("#holidayMenu").hidden = !part("two-go").length;
+      $("#seaA").innerHTML = part(A).map(row).join("") || `<li class="o-item"><p class="o-desc">landing here soon.</p></li>`;
+      $("#seaB").innerHTML = part(Bk).map(row).join("") || `<li class="o-item"><p class="o-desc">landing here soon.</p></li>`;
+    } else $("#holidayMenu").innerHTML = samples ? samples.map(sampleRow).join("") : h.map((m, i) => itemRow(m, i, code(i), 0)).join("");
+  }
   const f = food();
   showTabBtn("food", f.length);
   const isWaffle = m => m.emoji === "🧇" || /waffle/i.test(m.kitchen_name || "");
@@ -589,7 +618,7 @@ function bagText(id){
   const got = Object.entries(cart).filter(([k]) => splitKey(k).id === id).map(([k, q]) => { const p = splitKey(k);
     const lbl = p.size ? `<span class="o-sz">${esc(p.size)}</span>` : "";
     const ad = m ? addonInfo(m, p.addons).map(a => (a.price ? "+ " : "") + esc(addonShort(a))).join(" ") : "";
-    return `${[lbl, ad].filter(Boolean).join(" ") || (!m ? "" : m.category === "food" ? ((m.addons || []).length ? "plain" : "") : (m.addons || []).some(a => !a.price) ? "hot" : "regular")} × ${q}`.trim(); });
+    return `${[lbl, ad].filter(Boolean).join(" ") || (!m ? "" : !(m.addons || []).length ? "" : m.category === "food" ? "plain" : (m.addons || []).some(a => !a.price) ? "hot" : "regular")} × ${q}`.trim(); });
   return got.length ? `in your order: ${got.join(", ")}` : "";
 }
 function ctl(id){
@@ -667,7 +696,7 @@ function renderCart(){
   const bh = document.getElementById("brewHint"); if (bh && !bh.classList.contains("warn")) bh.innerHTML = brewBag();
   if (!count && $("#sheet").classList.contains("show")) closeSheet();
   /* little counts on the tabs, so people see what's in the order from each section */
-  const sec = m => m.category === "holiday" ? "christmas" : m.category === "brew" ? "brews" : m.category === "food" ? "food" : m.category === "merch" ? "merch" : "coffee";
+  const sec = m => m.category === "holiday" ? "season" : m.category === "brew" ? "brews" : m.category === "food" ? "food" : m.category === "merch" ? "merch" : "coffee";
   document.querySelectorAll(".o-tabs [data-tab]").forEach(b => { const n = L.filter(l => sec(l.m) === b.dataset.tab).reduce((a, l) => a + l.qty, 0); b.querySelector(".c").textContent = n || ""; });
 }
 const openSheet = () => { $("#scrim").classList.add("show"); $("#sheet").classList.add("show"); $("#err").textContent = ""; };
@@ -861,9 +890,9 @@ function beans(){
 document.addEventListener("visibilitychange", () => { if (document.hidden) { beansRun++; const c = $("#beans"); c.getContext("2d").clearRect(0, 0, c.width, c.height); c.style.display = "none"; } });
 
 /* ---------- tabs ---------- */
-const TABS = ["christmas", "coffee", "brews", "food", "merch"];
-const SEASON_TAB = (window.SITE || {}).season === "christmas" ? "christmas" : "coffee";   // in season, the christmas tab opens first
-let tab = "coffee", want = (() => { try { return sessionStorage.getItem("0866_tab") || SEASON_TAB; } catch { return SEASON_TAB; } })();
+const TABS = ["season", "coffee", "brews", "food", "merch"];
+const SEASON_TAB = SEA ? "season" : "coffee";   // in season, the season's tab opens first
+let tab = "coffee", want = (() => { try { const t = sessionStorage.getItem("0866_tab"); return TABS.includes(t) ? t : SEASON_TAB; } catch { return SEASON_TAB; } })();
 const tabBtn = t => document.querySelector(`.o-tabs [data-tab="${t}"]`);
 function showTab(t, scroll = true){
   if (TABS.includes(t)) { want = t; try { sessionStorage.setItem("0866_tab", t); } catch {} }
@@ -883,7 +912,7 @@ document.querySelectorAll(".o-tabs [data-tab]").forEach(b => b.onclick = () => s
 const setHH = () => document.documentElement.style.setProperty("--hh", document.querySelector(".site-header").offsetHeight + "px");
 setHH(); addEventListener("resize", setHH);
 /* old links like /order/#merch still land on the right tab */
-{ const h = location.hash.replace("#", ""); if (TABS.includes(h)) { want = h; history.replaceState(null, "", location.pathname + location.search); } }
+{ let h = location.hash.replace("#", ""); if (["christmas", "matcha", "valentines", "special"].includes(h)) h = "season"; if (TABS.includes(h)) { want = h; history.replaceState(null, "", location.pathname + location.search); } }
 showTab(want, false);
 
 loadMenu(); loadBeans();
@@ -899,6 +928,6 @@ if (!location.hash && store.get("0866_order")) {
 }
 route();
 </script>
-<script>if ((window.SITE || {}).season === "christmas") { const x = document.createElement("script"); x.src = "/assets/xmas.js"; document.body.append(x); }</script>
+<script>{ const z = (window.SITE || {}).seasonInfo; if (z) { const x = document.createElement("script"); x.src = z.js; document.body.append(x); } }</script>
 </body>
 </html>

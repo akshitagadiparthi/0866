@@ -36,14 +36,22 @@ main { padding: 22px 0 60px; }
 .s-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; align-items: start; }
 .s-card { background: #FFFCF6; border: 1px solid rgba(57,24,15,.16); border-radius: 14px; padding: 16px 18px 14px; box-shadow: 0 18px 40px -28px rgba(57,24,15,.55); position: relative; overflow: hidden; }
 .s-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c, var(--bronze)); }
-.s-card.new { --c: var(--mango); animation: s-flash 1s ease 3; }
+/* colours: still waiting (new, making, ready) = orange card. picked up = yellow card. the stripe and the tag still say which stage */
+.s-card.new, .s-card.preparing, .s-card.ready { background: #FFDDBD; border-color: #EE8A3A; }
+.s-card.new { --c: #E06A1B; animation: s-flash 1s ease 3; }
 .s-card.preparing { --c: var(--monsoon); }
-.s-card.ready { --c: #3E8E4E; background: color-mix(in srgb, #3E8E4E 8%, #FFFCF6); }
-.s-card.done, .s-card.cancelled { opacity: .55; box-shadow: none; --c: var(--ink-soft); }
-@keyframes s-flash { 50% { box-shadow: 0 0 0 5px var(--mango); } }
+.s-card.ready { --c: #3E8E4E; }
+.s-card.done { --c: #D9A200; background: #FFF3B0; border-color: #E8C640; box-shadow: none; }
+.s-card.cancelled { opacity: .55; box-shadow: none; --c: var(--ink-soft); }
+@keyframes s-flash { 50% { box-shadow: 0 0 0 5px #E06A1B; } }
+.s-card.done .s-st { background: #F5D24A; border-color: #D9A200; color: var(--ink); }
+.s-card.new .s-st, .s-card.preparing .s-st, .s-card.ready .s-st { background: #FFFCF6; }
 .s-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .s-no { font-family: var(--board); font-weight: 700; font-size: 26px; line-height: .95; letter-spacing: .01em; }
 .s-who { font-family: var(--display); font-style: italic; font-size: 16px; line-height: 1.1; margin-top: 4px; word-break: break-word; }
+button.s-who { display: block; background: none; border: 0; padding: 2px 0; color: inherit; text-align: left; cursor: pointer; }
+button.s-who .pen { font-style: normal; font-size: 13px; opacity: .55; margin-left: 5px; }
+button.s-who:hover .pen, button.s-who:focus-visible .pen { opacity: 1; }
 .s-ago { font-size: 14px; color: var(--ink-soft); text-align: right; }
 .s-st { display: inline-block; margin-top: 8px; font-family: var(--board); font-weight: 700; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--c, var(--ink)); color: color-mix(in srgb, var(--c, var(--ink)) 80%, var(--ink)); }
 .s-items { list-style: none; margin: 12px 0; padding: 8px 0; border-top: 1px dashed rgba(57,24,15,.3); border-bottom: 1px dashed rgba(57,24,15,.3); }
@@ -373,7 +381,7 @@ function render(){
   $("#grid").innerHTML = list.map(o => `
     <article class="s-card ${o.status}">
       <div class="s-row">
-        <div><div class="s-no">${pad(o.order_no)}</div><div class="s-who">${esc(o.customer_name)}</div><span class="s-st">${LABEL[o.status]}</span>${o.receipt_no ? `<div class="s-rno">${esc(o.receipt_no)}</div>` : ""}</div>
+        <div><div class="s-no">${pad(o.order_no)}</div><button class="s-who" data-rename="${o.id}" title="change the name">${esc(o.customer_name)}<span class="pen" aria-hidden="true">✎</span></button><span class="s-st">${LABEL[o.status]}</span>${o.receipt_no ? `<div class="s-rno">${esc(o.receipt_no)}</div>` : ""}</div>
         <div class="s-ago">${ago(o.created_at)}</div>
       </div>
       <ul class="s-items">${o.items.map((i, idx) => `<li><span>${esc(kname(i))}${i.size ? ` · <b style="font-size:inherit;text-transform:uppercase">${esc(i.size)}</b>` : ""}${(i.options || []).map(x => `<span class="s-opt">${esc(x)}</span>`).join("")}${(i.addons || []).map(x => `<span class="s-add">+ ${esc(x)}</span>`).join("")}${i.added ? `<span class="s-new">added</span>` : ""}</span>
@@ -392,7 +400,7 @@ function render(){
       ${o.phone && o.status !== "cancelled" ? `<a class="btn ghost s-wa${thanked(o.id) ? " sent" : ""}" data-thank="${o.id}" target="_blank" rel="noopener" href="${waThanks(o)}">${thanked(o.id) ? "thank-you sent ✓ (send again)" : "send thank-you on whatsapp"}</a>` : ""}
       ${NEXT[o.status] ? `<button class="btn s-next" data-st="${o.id}" data-to="${NEXT[o.status][0]}">${NEXT[o.status][1]} →</button>` : ""}
       <div class="s-foot">
-        ${o.status !== "cancelled" ? `<button data-more="${o.id}">add items</button><button data-change="${o.id}">change payment</button>` : ""}
+        ${o.status !== "cancelled" ? `<button data-more="${o.id}">add items</button><button data-change="${o.id}">change payment</button>` : ""}<button data-rename="${o.id}">change name</button>
         ${open866(o) ? `<button data-cancel="${o.id}">cancel order</button>` : (o.status === "done" ? `<button data-st="${o.id}" data-to="ready">move back</button>` : "")}
       </div>
     </article>`).join("") || `<div class="s-empty"><p>${filter === "active" ? "all quiet. waiting for the next one." : "nothing here yet."}</p></div>`;
@@ -453,16 +461,25 @@ function removeOne(o, idx){
   const rf = back ? Desk.chips(b.querySelector("[data-rf]"), ["cash", "upi"], "cash") : null;
   b.querySelector("[data-ok]").onclick = e => b.run(e.target, async () => { const r = await rpc("staff_remove_item", { p_pin: PIN, p_id: o.id, p_index: idx, p_reason: b.querySelector("#why").value, p_refund: rf && rf.get(), p_approver: pinOf(b) }); toast(`order ${pad(o.order_no)} is now ${rs(r.total)}${r.back ? `. give back ${rs(r.back)}` : ""}`); refresh(); });
 }
+function renameIt(o){
+  const b = sheet(`change the name on order ${pad(o.order_no)}`, "", `<label class="d-l" for="nm">name</label><input class="d-in" id="nm" maxlength="40" autocomplete="off" value="${esc(o.customer_name)}"><div class="d-big"><button class="d-b dark" data-ok>save the name</button></div>`);
+  const nm = b.querySelector("#nm"), ok = b.querySelector("[data-ok]");
+  nm.focus(); nm.select();
+  nm.addEventListener("keydown", e => { if (e.key === "Enter") ok.click(); });
+  ok.onclick = e => b.run(e.target, async () => { const r = await rpc("staff_rename_order", { p_pin: PIN, p_id: o.id, p_name: nm.value }); o.customer_name = r.name; render(); toast(`order ${pad(o.order_no)} is now ${r.name}`); refresh(); });
+}
 function cancelIt(o){
   const b = sheet(`cancel order ${pad(o.order_no)}?`, esc(o.customer_name), `<label class="d-l" for="why">why? (optional)</label><input class="d-in" id="why" maxlength="120">${refundBox(got(o))}${pinBox(o)}<div class="d-big"><button class="d-b warn" data-ok>cancel the order</button></div>`);
   const rf = got(o) > 0 ? Desk.chips(b.querySelector("[data-rf]"), ["cash", "upi"], o.paid_upi >= o.paid_cash ? "upi" : "cash") : null;
   b.querySelector("[data-ok]").onclick = e => b.run(e.target, async () => { await rpc("staff_cancel", { p_pin: PIN, p_id: o.id, p_reason: b.querySelector("#why").value, p_refund: rf && rf.get(), p_approver: pinOf(b) }); toast("order cancelled"); refresh(); });
 }
 /* the menu picker. used to add to an order and to type in walk-ins. prices come from the menu on the server */
-const SECTIONS = [["coffee", "coffee"], ["holiday", "christmas"], ["brew", "slow bar"], ["food", "waffles & food"], ["merch", "merch"]];
+const SEASON = (window.SITE || {}).season || "", SEA = (window.SITE || {}).seasonInfo || null;   // from data/config.js
+const inSeason = m => m.category !== "holiday" || (SEA && m.season === SEASON);
+const SECTIONS = [["coffee", "coffee"], ["holiday", SEA ? SEA.tab : "specials"], ["brew", "slow bar"], ["food", "waffles & food"], ["merch", "merch"]];
 async function picker({ title, sub, top = "", base = 0, label, save }){
   const b = sheet(title, sub, `${top}<input class="d-in" id="pq" placeholder="search the menu" autocomplete="off"><div id="ps" style="margin-top:10px"></div><div id="pl"><p class="quiet" style="padding:20px 0">loading the menu…</p></div><div class="pk-bar"><div class="quiet" id="pn" style="font-size:16px;line-height:1.35;margin-bottom:8px"></div><button class="d-b dark" data-ok style="width:100%" disabled>nothing picked yet</button></div>`);
-  let menu, beans; try { menu = (await rpc("staff_menu", { p_pin: PIN })).filter(m => m.available); const r = await fetch(`${SB}/rest/v1/bean_stock?select=origin,sold_out,premium`, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } }); beans = Object.fromEntries((r.ok ? await r.json() : []).map(x => [x.origin, x])); } catch (e) { b.err(e.message); return; }
+  let menu, beans; try { menu = (await rpc("staff_menu", { p_pin: PIN })).filter(m => m.available && inSeason(m)); const r = await fetch(`${SB}/rest/v1/bean_stock?select=origin,sold_out,premium`, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } }); beans = Object.fromEntries((r.ok ? await r.json() : []).map(x => [x.origin, x])); } catch (e) { b.err(e.message); return; }
   const board = ((window.ARRIVALS || {}).beans || []).filter(x => x.origin && !(beans[x.origin] || {}).sold_out);
   const secOf = m => SECTIONS.some(x => x[0] === m.category) ? m.category : "coffee";
   let sec = "coffee", nid = 0; const L = [];   // one line per drink as ordered, so "one hot, one iced" works
@@ -509,6 +526,7 @@ document.addEventListener("click", e => {
     else act(d.st, d.to, t); }
   if (d.adj) removeOne(byId(d.adj), +d.idx);
   if (d.cancel) cancelIt(byId(d.cancel));
+  if (d.rename) { const o = byId(d.rename); if (o) renameIt(o); }
   if (d.change) changePay(byId(d.change));
   if (d.more) addItems(byId(d.more));
 });
@@ -527,7 +545,7 @@ setInterval(() => { if ($("#t-orders").style.display !== "none") render(); }, 30
 
 function waThanks(o){
   const items = o.items.map(i => `${i.qty} × ${i.name}${i.size ? " (" + i.size + ")" : ""}${(i.options || []).map(x => " · " + x).join("")}${(i.addons || []).map(x => " + " + x).join("")}`).join("\n");
-  const t = `hi ${o.customer_name}! thank you for ordering at 0866° ☕\n\norder ${pad(o.order_no)} · receipt ${o.receipt_no || ""}\n${items}\ntotal ₹${o.total} · ${o.payment_status === "paid" ? "paid ✓" : o.method_set === false ? "pay at the counter" : o.payment_method}\n\nwe'll call your number when it's ready. see you at the counter.${(window.SITE || {}).season === "christmas" ? "\nmerry christmas! 🎄" : ""}\n— 0866°, vijayawada`;
+  const t = `hi ${o.customer_name}! thank you for ordering at 0866° ☕\n\norder ${pad(o.order_no)} · receipt ${o.receipt_no || ""}\n${items}\ntotal ₹${o.total} · ${o.payment_status === "paid" ? "paid ✓" : o.method_set === false ? "pay at the counter" : o.payment_method}\n\nwe'll call your number when it's ready. see you at the counter.${SEA && SEA.whatsapp ? "\n" + SEA.whatsapp : ""}\n— 0866°, vijayawada`;
   return `https://wa.me/91${o.phone}?text=${encodeURIComponent(t)}`;
 }
 const thanked = id => { try { return (JSON.parse(localStorage.getItem("0866_thanked") || "[]")).includes(id); } catch { return false; } };
@@ -580,12 +598,14 @@ function renderStock(){
       ${(m.sizes || []).length ? `<div class="s-sizes">${m.sizes.map(z => `<button data-szout="${m.id}" data-sz="${esc(z)}" aria-pressed="${(m.sold_out_sizes || []).includes(z)}" aria-label="size ${esc(z)}">${esc(z)}</button>`).join("")}<span class="s-sizes-hint">tap a size to mark it sold out</span></div>` : ""}
     </div>`).join("") : "";
   const board = ((window.ARRIVALS && window.ARRIVALS.beans) || []).filter(b => b.origin);
-  $("#stockList").innerHTML = sec("christmas specials", stock.filter(m => m.category === "holiday")) + sec("drinks", stock.filter(m => !["merch", "brew", "food", "holiday"].includes(m.category))) + sec("manual brews", stock.filter(m => m.category === "brew")) +
+  const off = stock.filter(m => m.category === "holiday" && !inSeason(m));
+  $("#stockList").innerHTML = (SEA ? sec(`${SEA.tab} specials`, stock.filter(m => m.category === "holiday" && inSeason(m))) : "") + sec("drinks", stock.filter(m => !["merch", "brew", "food", "holiday"].includes(m.category))) + sec("manual brews", stock.filter(m => m.category === "brew")) +
     (board.length ? `<h3 class="s-h">beans <small class="quiet" style="font-size:15px;font-style:normal">(from the arrivals board)</small></h3>` + board.map(b => { const st = beanStock[b.origin] || {}; return `
     <div class="s-stock ${st.sold_out ? "out" : ""}">
       <div class="s-stock-name">${esc(b.name)}<small>${esc(b.origin)}${st.premium ? ` · premium +${rs(st.premium)}` : ""}${st.sold_out ? " · hidden from orders" : ""}</small></div>
       <button class="s-toggle" data-bean="${esc(b.origin)}" aria-pressed="${!!st.sold_out}">${st.sold_out ? "ran out" : "in stock"}</button>
-    </div>`; }).join("") : "") + sec("waffles & food", stock.filter(m => m.category === "food")) + sec("merch", stock.filter(m => m.category === "merch"));
+    </div>`; }).join("") : "") + sec("waffles & food", stock.filter(m => m.category === "food")) + sec("merch", stock.filter(m => m.category === "merch")) +
+    (off.length ? sec(`other seasons <small class="quiet" style="font-size:15px;font-style:normal">(not on the order page right now)</small>`, off) : "");
 }
 async function setStock(m, before){
   renderStock();

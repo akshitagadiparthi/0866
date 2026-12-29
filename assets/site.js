@@ -4,12 +4,12 @@
   const S = window.SITE || {};
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const page = document.body.dataset.page || "";
-  const xmas = S.season === "christmas";
+  const SEA = S.seasonInfo || null;   // today's season, worked out in data/config.js
 
   /* ── seasonal layer (data/config.js → season) ────────── */
-  if (xmas) {
-    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/xmas.css"; document.head.append(l);
-    const x = document.createElement("script"); x.src = "/assets/xmas.js"; x.defer = true; document.body.append(x);
+  if (SEA) {
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = SEA.css; document.head.append(l);
+    const x = document.createElement("script"); x.src = SEA.js; x.defer = true; document.body.append(x);
   }
 
   /* ── helpers ─────────────────────────────────────────── */
@@ -106,7 +106,7 @@
         </div>
       </div>
       <div class="foot-base">
-        <span>${xmas ? "merry christmas from " : ""}zero eight double six. vijayawada.</span>
+        <span>${SEA ? SEA.footer || "" : ""}zero eight double six. vijayawada.</span>
         <img src="assets/img/logo-cream.png" alt="" width="673" height="284">
       </div>
     </div>`;
@@ -133,7 +133,7 @@
 
   /* ticker */
   window.O866.ticker = (el, items) => {
-    if (xmas) items = ["merry christmas", "the christmas menu has landed", "merry season", ...items];
+    if (SEA) items = [...(SEA.ticker || []), ...items];
     const run = items.map((t) => `<span>${t}<b>◆</b></span>`).join("");
     el.innerHTML = `<div class="ticker-track" aria-hidden="true">${run}${run}${run}${run}</div>`;
     el.setAttribute("aria-label", items.join(", ").toLowerCase());
@@ -257,6 +257,26 @@
   }
 
   window.O866.board = { makeRow, flipRow, keepAlive };
+
+  /* ── a season's pop-up card: once per visit, bottom corner, never blocks the page ── */
+  window.O866.seasonPop = ({ key, art, kicker, title, text, cta, href, later = "later", delay = 2400 }) => {
+    try { if (sessionStorage.getItem("0866_pop_" + key)) return null; } catch (e) {}
+    const p = document.createElement("aside");
+    p.className = "s-pop s-pop-" + key; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", title);
+    p.innerHTML = `<button class="s-pop-x" aria-label="close">×</button><div class="s-pop-art" aria-hidden="true">${art}</div>
+      <div class="s-pop-body"><p class="kicker">${kicker}</p><h2>${title}</h2><p>${text}</p>
+      <div class="s-pop-row">${href ? `<a class="btn" href="${href}">${cta}</a>` : ""}<button class="s-pop-later">${later}</button></div></div>`;
+    const close = () => { p.classList.add("out"); setTimeout(() => p.remove(), 400); document.removeEventListener("keydown", esc); };
+    const esc = (e) => { if (e.key === "Escape") close(); };
+    const seen = () => { try { sessionStorage.setItem("0866_pop_" + key, "1"); } catch (e) {} };
+    p.querySelector(".s-pop-x").onclick = close; p.querySelector(".s-pop-later").onclick = close;
+    const a = p.querySelector("a.btn"); if (a) a.addEventListener("click", seen);
+    setTimeout(() => {
+      document.body.append(p); seen(); document.addEventListener("keydown", esc);
+      requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("in", "play")));
+    }, delay);
+    return p;
+  };
 
   /* ── forms → google sheet (or whatsapp fallback) ─────── */
   async function send(formName, data) {
