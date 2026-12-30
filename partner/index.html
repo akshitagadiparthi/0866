@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2F4A26">
+<link rel="icon" href="/assets/img/bean.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500;1,6..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<title>partner sales — 0866°</title>
+<style>
+/* the pop-up partner's page: their drinks' sales only. data from partner_sales() in the database */
+:root { --m-deep: #2F4A26; --m-mid: #4E6B2E; --m: #7C9B3E; --m-foam: #E3EAC8; --pink: #F2C4CF; }
+button, input { font: inherit; text-transform: inherit; }
+body { font-size: 17px; }
+.p-top { position: sticky; top: 0; z-index: 40; background: var(--m-deep); color: var(--paper); border-bottom: 3px solid var(--pink); }
+.p-top .wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-height: 62px; padding-top: 8px; padding-bottom: 8px; }
+.p-top img { height: 24px; width: auto; }
+.p-top .x { font-family: var(--display); font-style: italic; font-size: 22px; color: var(--pink); }
+.p-top .lbl { font-family: var(--board); font-weight: 700; letter-spacing: .18em; font-size: 12px; text-transform: uppercase; color: var(--m-foam); }
+.p-live { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--m-foam); }
+.p-live i { width: 8px; height: 8px; border-radius: 50%; background: #9BD36A; animation: pulse 2s infinite; }
+.p-live.off i { background: var(--tangerine); animation: none; }
+.p-out { background: none; border: 1px solid rgba(241,234,219,.5); color: var(--paper); border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; }
+main { padding: 26px 0 70px; }
+.p-login { max-width: 400px; margin: 9vh auto 0; background: #FFFCF6; border: 1px solid rgba(57,24,15,.16); border-radius: 18px; padding: 28px 26px; box-shadow: 0 30px 60px -36px rgba(57,24,15,.6); text-align: center; }
+.p-login h1 { font-size: 40px; margin: 6px 0 4px; color: var(--m-deep); }
+.p-login p { margin: 0 0 18px; color: var(--ink-soft); font-size: 16px; }
+.p-login input { width: 100%; box-sizing: border-box; text-align: center; font-family: var(--board); font-weight: 700; font-size: 30px; letter-spacing: .4em; padding: 12px 10px 12px 22px; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); }
+.p-login button { margin-top: 14px; width: 100%; justify-content: center; background: var(--m-deep); border-color: var(--m-deep); }
+.p-err { color: var(--red); min-height: 1.5em; margin-top: 10px; font-size: 15px; }
+.p-head { display: flex; justify-content: space-between; align-items: end; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+.p-head h1 { font-size: clamp(40px, 6vw, 64px); margin: 0; color: var(--m-deep); }
+.p-head .kicker { color: var(--m-mid); margin-bottom: 8px; }
+.p-range { display: flex; gap: 8px; flex-wrap: wrap; }
+.p-range button { border: 1px solid var(--m-deep); background: none; color: var(--m-deep); border-radius: 999px; padding: 7px 16px; font-size: 15px; cursor: pointer; }
+.p-range button[aria-pressed="true"] { background: var(--m-deep); color: var(--paper); }
+.p-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 26px; }
+.p-stat { background: #FFFCF6; border: 1px solid rgba(57,24,15,.14); border-radius: 14px; padding: 14px 18px; }
+.p-stat .k { font-family: var(--board); font-weight: 700; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
+.p-stat .v { font-family: var(--display); font-style: italic; font-size: 40px; line-height: 1.1; color: var(--m-deep); }
+.p-stat .s { font-size: 14px; color: var(--ink-soft); }
+.p-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: start; }
+@media (max-width: 900px) { .p-cols { grid-template-columns: 1fr; } }
+.p-box { background: #FFFCF6; border: 1px solid rgba(57,24,15,.14); border-radius: 16px; padding: 18px 20px; }
+.p-box h2 { font-size: 30px; margin: 0 0 12px; }
+.p-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.p-table th { text-align: left; font-family: var(--board); font-weight: 700; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); padding: 0 8px 8px 0; border-bottom: 1.5px solid var(--m-deep); }
+.p-table td { padding: 9px 8px 9px 0; border-bottom: 1px solid rgba(201,165,116,.6); vertical-align: middle; }
+.p-table .n { text-align: right; font-family: var(--board); font-weight: 700; white-space: nowrap; }
+.p-table .name { font-family: var(--display); font-style: italic; font-size: 19px; }
+.p-table .bar { height: 8px; border-radius: 4px; background: var(--m); margin-top: 5px; min-width: 2px; }
+.p-table .off { font-family: var(--board); font-weight: 700; font-size: 10.5px; letter-spacing: .12em; color: var(--red); border: 1px solid currentColor; border-radius: 999px; padding: 1px 7px; margin-left: 6px; font-style: normal; vertical-align: 2px; }
+.p-table tfoot td { border-bottom: 0; font-weight: 700; padding-top: 12px; }
+.p-days { display: flex; align-items: flex-end; gap: 6px; height: 170px; padding-top: 10px; overflow-x: auto; }
+.p-day { flex: 1 0 30px; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+.p-day b { font-family: var(--board); font-size: 13px; }
+.p-day i { display: block; width: 100%; max-width: 38px; background: var(--m); border-radius: 5px 5px 2px 2px; min-height: 3px; }
+.p-day.today i { background: var(--m-deep); }
+.p-day span { font-family: var(--board); font-weight: 700; font-size: 11px; letter-spacing: .06em; color: var(--ink-soft); white-space: nowrap; }
+.p-orders { list-style: none; margin: 0; padding: 0; }
+.p-orders li { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid rgba(201,165,116,.6); }
+.p-orders .no { font-family: var(--board); font-weight: 700; font-size: 14px; letter-spacing: .06em; }
+.p-orders .what { font-size: 16px; }
+.p-orders .amt { font-family: var(--board); font-weight: 700; }
+.p-orders .meta { grid-column: 2 / -1; display: flex; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-soft); }
+.pill { font-family: var(--board); font-weight: 700; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 2px 9px; border: 1px solid currentColor; }
+.pill.wait { color: #B8560F; } .pill.done { color: #8A6A00; background: #FFF3B0; border-color: #E8C640; } .pill.paid { color: #2F7A3E; } .pill.due { color: var(--ink-soft); }
+.p-empty { color: var(--ink-soft); font-style: italic; padding: 14px 0; }
+.p-note { margin-top: 26px; font-size: 14px; color: var(--ink-soft); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="p-top">
+  <div class="wrap">
+    <img src="/assets/img/logo-cream.png" alt="0866°" width="673" height="284"><span class="x">× miss. matcha</span>
+    <span class="lbl">sales</span>
+    <span class="p-live" id="live" hidden><i></i><span>live</span></span>
+    <button class="p-out" id="out" hidden>sign out</button>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <form class="p-login" id="login">
+      <p class="kicker" style="justify-content:center;color:var(--m-mid)">partner sign in</p>
+      <h1>your matcha sales.</h1>
+      <p>the drinks you sell at 0866°, as they're ordered.</p>
+      <label class="sr" for="pin">your PIN</label>
+      <input id="pin" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••••">
+      <button class="btn" type="submit">open</button>
+      <div class="p-err" id="err" role="alert"></div>
+    </form>
+
+    <section id="dash" hidden style="padding:0">
+      <div class="p-head">
+        <div><p class="kicker">0866° × miss. matcha · the pop-up</p><h1 id="title">your sales.</h1></div>
+        <div class="p-range" id="range" role="group" aria-label="period">
+          <button data-r="today" aria-pressed="false">today</button>
+          <button data-r="yesterday" aria-pressed="false">yesterday</button>
+          <button data-r="week" aria-pressed="false">last 7 days</button>
+          <button data-r="all" aria-pressed="true">whole pop-up</button>
+        </div>
+      </div>
+      <div class="p-stats">
+        <div class="p-stat"><div class="k">cups sold</div><div class="v" id="sCups">0</div><div class="s" id="sCupsS"></div></div>
+        <div class="p-stat"><div class="k">sales</div><div class="v" id="sSales">₹0</div><div class="s" id="sSalesS"></div></div>
+        <div class="p-stat"><div class="k">orders with matcha</div><div class="v" id="sOrders">0</div><div class="s" id="sOrdersS"></div></div>
+        <div class="p-stat"><div class="k">most ordered</div><div class="v" id="sTop" style="font-size:28px">—</div><div class="s" id="sTopS"></div></div>
+      </div>
+      <div class="p-cols">
+        <div class="p-box">
+          <h2>by drink.</h2>
+          <table class="p-table"><thead><tr><th>drink</th><th class="n">price</th><th class="n">cups</th><th class="n">sales</th></tr></thead>
+            <tbody id="byDrink"></tbody><tfoot><tr><td>total</td><td></td><td class="n" id="tCups"></td><td class="n" id="tSales"></td></tr></tfoot></table>
+        </div>
+        <div style="display:grid;gap:22px">
+          <div class="p-box"><h2>by day.</h2><div class="p-days" id="byDay"></div></div>
+          <div class="p-box"><h2>latest orders.</h2><ul class="p-orders" id="orders"></ul></div>
+        </div>
+      </div>
+      <p class="p-note">only your drinks are shown, at the price on the menu. cancelled orders are left out. "awaiting payment" means the customer hasn't paid at the counter yet. this page updates on its own every 30 seconds.</p>
+    </section>
+  </div>
+</main>
+<script>
+const SB = "/sb";   // goes through 0866.in, because some indian internet providers block supabase.co
+const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ6ZGd6ZmVwa2d3aXp2aHB2dXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0MjYzMjYsImV4cCI6MjEwODAwMjMyNn0.e-LJedk3DSsBL6IiqaGtCgqgXMJWrK_BATcDvTlUjOo";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rs = n => "₹" + Number(n).toLocaleString("en-IN");
+const pad = n => String(n).padStart(2, "0");
+const istDay = (d = new Date()) => new Date(d.getTime() + (330 + d.getTimezoneOffset()) * 60000).toISOString().slice(0, 10);   // a yyyy-mm-dd in vijayawada
+const addDays = (day, n) => { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const nice = day => new Date(day + "T12:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).toLowerCase();
+const time = ts => new Date(ts).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).toLowerCase();
+let PIN = "", D = null, range = "all", timer = null;
+try { PIN = localStorage.getItem("0866_partner_pin") || ""; range = sessionStorage.getItem("0866_partner_range") || "all"; } catch (e) {}
+
+async function load(first) {
+  try {
+    const r = await fetch(`${SB}/rest/v1/rpc/partner_sales`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_pin: PIN }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.message || "couldn't load");
+    D = j; $("#live").classList.remove("off");
+    if (first) { try { localStorage.setItem("0866_partner_pin", PIN); } catch (e) {} show(true); }
+    draw();
+  } catch (e) {
+    if (first || /PIN|attempts/i.test(e.message)) { signOut(); $("#err").textContent = /attempts/i.test(e.message) ? "too many wrong tries. wait an hour and try again." : "that PIN didn't work."; }
+    else $("#live").classList.add("off");
+  }
+}
+function show(on) {
+  $("#login").hidden = on; $("#dash").hidden = !on; $("#live").hidden = !on; $("#out").hidden = !on;
+  clearInterval(timer); if (on) timer = setInterval(() => { if (!document.hidden) load(false); }, 30000);
+}
+function signOut() { PIN = ""; D = null; try { localStorage.removeItem("0866_partner_pin"); } catch (e) {} show(false); $("#pin").value = ""; }
+
+function draw() {
+  if (!D) return;
+  const today = istDay(), from = { today, yesterday: addDays(today, -1), week: addDays(today, -6), all: "0000" }[range], to = range === "yesterday" ? addDays(today, -1) : "9999";
+  const lines = D.lines.filter(l => l.day >= from && l.day <= to);
+  document.querySelectorAll("#range button").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === range));
+  const label = { today: "today", yesterday: "yesterday", week: "the last 7 days", all: "the whole pop-up" }[range];
+  $("#title").textContent = `your sales, ${label}.`;
+
+  const cups = lines.reduce((a, l) => a + l.qty, 0), sales = lines.reduce((a, l) => a + l.qty * l.price, 0);
+  const paid = lines.filter(l => l.paid).reduce((a, l) => a + l.qty * l.price, 0);
+  const orders = new Map(); lines.forEach(l => { const k = l.day + "#" + l.order_no; if (!orders.has(k)) orders.set(k, []); orders.get(k).push(l); });
+  const days = [...new Set(lines.map(l => l.day))];
+  $("#sCups").textContent = cups; $("#sCupsS").textContent = days.length > 1 ? `about ${Math.round(cups / days.length)} a day over ${days.length} days` : "";
+  $("#sSales").textContent = rs(sales); $("#sSalesS").textContent = sales ? `${rs(paid)} paid · ${rs(sales - paid)} awaiting payment` : "";
+  $("#sOrders").textContent = orders.size; $("#sOrdersS").textContent = orders.size ? `${(cups / orders.size).toFixed(1)} cups an order` : "";
+
+  /* by drink: every drink on their menu, even ones not sold yet */
+  const by = new Map(D.items.map(i => [i.name, { ...i, cups: 0, sales: 0 }]));
+  lines.forEach(l => { const x = by.get(l.name) || by.set(l.name, { name: l.name, price: l.price, cups: 0, sales: 0, on_menu: false }).get(l.name); x.cups += l.qty; x.sales += l.qty * l.price; });
+  const rows = [...by.values()].filter(x => x.on_menu !== false || x.cups).sort((a, b) => b.cups - a.cups || a.price - b.price);
+  const max = Math.max(1, ...rows.map(x => x.cups));
+  const top = rows[0] && rows[0].cups ? rows[0] : null;
+  $("#sTop").textContent = top ? top.name : "—"; $("#sTopS").textContent = top ? `${top.cups} cups` : "";
+  $("#byDrink").innerHTML = rows.map(x => `<tr><td><span class="name">${esc(x.name)}</span>${x.available === false && x.on_menu ? `<span class="off">sold out now</span>` : ""}<div class="bar" style="width:${Math.round(x.cups / max * 100)}%"></div></td>
+    <td class="n">${rs(x.price)}</td><td class="n">${x.cups}</td><td class="n">${rs(x.sales)}</td></tr>`).join("");
+  $("#tCups").textContent = cups; $("#tSales").textContent = rs(sales);
+
+  /* by day: from the first sale (or the range start) up to today */
+  const all = D.lines.map(l => l.day).sort(), first = range === "all" ? (all[0] || today) : from, last = range === "yesterday" ? to : today;
+  const list = []; for (let d = first; d <= last && list.length < 60; d = addDays(d, 1)) list.push(d);
+  const per = d => lines.filter(l => l.day === d).reduce((a, l) => a + l.qty, 0), dmax = Math.max(1, ...list.map(per));
+  $("#byDay").innerHTML = list.length ? list.map(d => { const c = per(d); const s = lines.filter(l => l.day === d).reduce((a, l) => a + l.qty * l.price, 0);
+    return `<div class="p-day${d === today ? " today" : ""}" title="${nice(d)}: ${c} cups, ${rs(s)}"><b>${c || ""}</b><i style="height:${Math.round(c / dmax * 120)}px"></i><span>${d === today ? "today" : nice(d)}</span></div>`; }).join("") : `<p class="p-empty">nothing yet.</p>`;
+
+  /* latest orders, newest first */
+  const st = s => s === "done" ? `<span class="pill done">picked up</span>` : `<span class="pill wait">${s === "new" ? "new" : s === "preparing" ? "being made" : s === "ready" ? "ready" : esc(s)}</span>`;
+  $("#orders").innerHTML = [...orders.values()].slice(0, 30).map(ls => { const o = ls[0];
+    return `<li><span class="no">#${pad(o.order_no)}</span><span class="what">${ls.map(l => `${l.qty} × ${esc(l.name)}`).join(", ")}</span><span class="amt">${rs(ls.reduce((a, l) => a + l.qty * l.price, 0))}</span>
+      <span class="meta"><span>${o.day === today ? "today" : nice(o.day)}, ${time(o.at)}</span>${st(o.status)}${o.paid ? `<span class="pill paid">paid</span>` : `<span class="pill due">awaiting payment</span>`}</span></li>`; }).join("") || `<li class="p-empty">no matcha orders ${label === "today" ? "yet today" : "in this period"}.</li>`;
+}
+
+$("#login").addEventListener("submit", e => { e.preventDefault(); $("#err").textContent = ""; PIN = $("#pin").value.trim(); if (PIN) load(true); });
+$("#out").addEventListener("click", signOut);
+$("#range").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (!b) return; range = b.dataset.r; try { sessionStorage.setItem("0866_partner_range", range); } catch (e) {} draw(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && D) load(false); });
+if (PIN) load(true); else $("#pin").focus();
+</script>
+</body>
+</html>

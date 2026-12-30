@@ -402,6 +402,7 @@ function render(){
       <div class="s-foot">
         ${o.status !== "cancelled" ? `<button data-more="${o.id}">add items</button><button data-change="${o.id}">change payment</button>` : ""}<button data-rename="${o.id}">change name</button>
         ${open866(o) ? `<button data-cancel="${o.id}">cancel order</button>` : (o.status === "done" ? `<button data-st="${o.id}" data-to="ready">move back</button>` : "")}
+        ${o.status === "cancelled" && ROLE === "admin" ? `<button data-uncancel="${o.id}">uncancel</button>` : ""}
       </div>
     </article>`).join("") || `<div class="s-empty"><p>${filter === "active" ? "all quiet. waiting for the next one." : "nothing here yet."}</p></div>`;
 }
@@ -468,6 +469,15 @@ function renameIt(o){
   nm.addEventListener("keydown", e => { if (e.key === "Enter") ok.click(); });
   ok.onclick = e => b.run(e.target, async () => { const r = await rpc("staff_rename_order", { p_pin: PIN, p_id: o.id, p_name: nm.value }); o.customer_name = r.name; render(); toast(`order ${pad(o.order_no)} is now ${r.name}`); refresh(); });
 }
+/* admin only: bring a cancelled order back, into the queue or as already picked up */
+function uncancelIt(o){
+  const refunded = got(o) === 0 && o.total > 0;
+  const b = sheet(`uncancel order ${pad(o.order_no)}?`, esc(o.customer_name), `<span class="d-l">put it back as</span><div data-w></div>
+    ${refunded ? `<p style="margin:10px 0 0;font-size:15px;color:var(--ink-soft)">nothing is paid on this order now, so it will show <b>${rs(o.total)}</b> to collect.</p>` : ""}
+    <div class="d-big"><button class="d-b dark" data-ok>uncancel the order</button></div>`);
+  const w = Desk.chips(b.querySelector("[data-w]"), [{ v: "new", t: "back in the queue" }, { v: "done", t: "already picked up" }], "new");
+  b.querySelector("[data-ok]").onclick = e => b.run(e.target, async () => { await rpc("staff_uncancel", { p_pin: PIN, p_id: o.id, p_status: w.get() }); toast(`order ${pad(o.order_no)} is back`); refresh(); });
+}
 function cancelIt(o){
   const b = sheet(`cancel order ${pad(o.order_no)}?`, esc(o.customer_name), `<label class="d-l" for="why">why? (optional)</label><input class="d-in" id="why" maxlength="120">${refundBox(got(o))}${pinBox(o)}<div class="d-big"><button class="d-b warn" data-ok>cancel the order</button></div>`);
   const rf = got(o) > 0 ? Desk.chips(b.querySelector("[data-rf]"), ["cash", "upi"], o.paid_upi >= o.paid_cash ? "upi" : "cash") : null;
@@ -527,6 +537,7 @@ document.addEventListener("click", e => {
   if (d.adj) removeOne(byId(d.adj), +d.idx);
   if (d.cancel) cancelIt(byId(d.cancel));
   if (d.rename) { const o = byId(d.rename); if (o) renameIt(o); }
+  if (d.uncancel) { const o = byId(d.uncancel); if (o) uncancelIt(o); }
   if (d.change) changePay(byId(d.change));
   if (d.more) addItems(byId(d.more));
 });

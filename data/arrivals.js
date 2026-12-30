@@ -38,7 +38,37 @@ window.ARRIVALS = {
       tasting: "red grapes, a wine-like aroma, smooth",
       roaster: "toffee coffee roasters",
       link: "https://toffeecoffeeroasters.com/products/cabernet-sauvignon-wine-barrel-aged-coffee",
-      note: "the beans rest in a barrel that once held cabernet sauvignon, and come out smelling of red grapes. there's no alcohol in it, only what the barrel remembers. smooth and gentle, a good one for christmas evenings."
+      note: "the beans rest in a barrel that once held cabernet sauvignon, and come out smelling of red grapes. there's no alcohol in it, only what the barrel remembers. smooth and gentle, a good one for slow evenings."
+    },
+    {
+      origin: "YIRGACHEFFE",
+      type: "ETHIOPIA",
+      status: "LANDED",
+      name: "ethiopia, from yirgacheffe",
+      colour: "mango",
+      region: "yirgacheffe, southern ethiopia",
+      process: "",
+      roast: "",
+      altitude: "",
+      tasting: "a microlot from the birthplace of coffee",
+      roaster: "toffee coffee roasters",
+      link: "https://toffeecoffeeroasters.com/products/ethiopia-coffee-yirgacheffe-africa",
+      note: "ethiopia is where coffee is thought to have begun, and yirgacheffe is one of its most loved corners. a small microlot, so it won't stay long. ask us how it's tasting this week."
+    },
+    {
+      origin: "CARAMEL",
+      type: "BLEND",
+      status: "LANDED",
+      name: "blonde caramel, speciality blend",
+      colour: "caramel",
+      region: "southern india",
+      process: "",
+      roast: "medium",
+      altitude: "",
+      tasting: "a soft hint of caramel, smooth",
+      roaster: "toffee coffee roasters",
+      link: "https://toffeecoffeeroasters.com/collections/speciality-blend-coffee/products/blonde-caramel-speciality-blend",
+      note: "100% arabica from southern india, roasted medium, with a gentle caramel sweetness running through it. good hot, and even better cold."
     }
   ]
 };
