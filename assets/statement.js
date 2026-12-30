@@ -5,7 +5,44 @@
   const num = s => parseFloat(s.replace(/,/g, ""));
   const iso = (d, t) => `${d.slice(7)}-${MON[d.slice(3, 6)]}-${d.slice(0, 2)}T${t}+05:30`;
 
+  /* Works row by row on the text as read, so it doesn't matter whether the ref number comes before the date
+     (newer kvb pdfs) or after the name (older ones). A row is only kept when its own date and its own
+     debit / credit / balance sit between it and the next row; the first page sometimes comes out in columns,
+     and those rows are skipped rather than guessed. */
   function parse(text, limit = 2000) {
+    const a = parseRows(text, limit), b = parseOld(text, limit);
+    return b.credits.length > a.credits.length ? b : a;
+  }
+  function parseRows(text, limit) {
+    const raw = text.replace(/\s+/g, " ").replace(/Note: ?This is a computer-generated report.*?Debit Credit Balance/g, " ");
+    const DT = /(\d\d-(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)-\d{4}) (\d\d:\d\d:\d\d)/g;
+    const MONEY = /(?:^|\s)([\d,]+\.\d\d) ([\d,]+\.\d\d) ([\d,]+\.\d\d)(?=\s|$)/;
+    const marks = [...raw.matchAll(/UPI-(CR|DR|REV)- ?(\d{12})-|NEFT|IMPS|RTGS|SMS Charges|B\/F/g)];
+    const out = { credits: [], big: 0, rows: 0, gaps: 0, skipped: 0, from: null, to: null };
+    let prev = null;
+    marks.forEach((m, i) => {
+      const end = m.index + m[0].length, next = i + 1 < marks.length ? marks[i + 1].index : raw.length, start = i ? marks[i - 1].index + marks[i - 1][0].length : 0;
+      const times = [...raw.slice(start, m.index).matchAll(DT)], t = times[times.length - 1];
+      const mo = raw.slice(end, next).match(MONEY);
+      if (m[0] === "B/F") { if (mo) prev = num(mo[3]); return; }
+      if (!t || !mo) { if (m[1] === "CR") out.skipped++; prev = null; return; }
+      out.rows++;
+      const at = iso(t[1], t[2]), dr = num(mo[1]), cr = num(mo[2]), bal = num(mo[3]);
+      if (prev != null && Math.abs(prev - dr + cr - bal) > 0.01) out.gaps++;
+      prev = bal;
+      if (!out.from || at < out.from) out.from = at;
+      if (!out.to || at > out.to) out.to = at;
+      if (m[1] === "CR") {
+        if (!(cr > 0)) return;
+        if (cr > limit) { out.big++; return; }
+        const who = raw.slice(end, end + mo.index).replace(m[2], " ").split("-")[0].replace(/\d+/g, " ").replace(/\s+/g, " ").trim();
+        out.credits.push({ utr: m[2], at, amount: cr, payer: who.slice(0, 60) });
+      } else if (/NEFT|IMPS|RTGS/.test(m[0]) && cr > 0) out.big++;
+    });
+    return out;
+  }
+
+  function parseOld(text, limit = 2000) {   // the first reader, kept for statements laid out the old way
     const raw = text.replace(/\s+/g, " ");
     const s = text.replace(/\s+/g, "").replace(/Note:Thisisacomputer.*?Balance(?=\d\d-[A-Z]{3})/g, "");   // ignore every line break and page footer
     const heads = [...s.matchAll(/(\d\d-(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)-\d{4})(\d\d:\d\d:\d\d)/g)];
