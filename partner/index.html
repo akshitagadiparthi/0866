@@ -69,6 +69,31 @@ main { padding: 26px 0 70px; }
 .pill.wait { color: #B8560F; } .pill.done { color: #8A6A00; background: #FFF3B0; border-color: #E8C640; } .pill.paid { color: #2F7A3E; } .pill.due { color: var(--ink-soft); }
 .p-empty { color: var(--ink-soft); font-style: italic; padding: 14px 0; }
 .p-note { margin-top: 26px; font-size: 14px; color: var(--ink-soft); }
+/* taking an order */
+.p-new { background: var(--pink); color: var(--m-deep); border: 0; border-radius: 999px; padding: 9px 18px; font-family: var(--board); font-weight: 700; letter-spacing: .08em; font-size: 15px; text-transform: uppercase; cursor: pointer; }
+.p-sheet { position: fixed; inset: 0; z-index: 80; background: rgba(30,20,10,.45); display: grid; place-items: center; padding: 16px; }
+.p-sheet > div { background: #FFFCF6; border-radius: 20px; width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 22px 22px 18px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); }
+.p-sheet h2 { font-size: 34px; margin: 0 0 14px; color: var(--m-deep); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.p-x { background: none; border: 0; font-size: 28px; line-height: 1; cursor: pointer; color: var(--ink); width: 44px; height: 44px; }
+.p-l { display: block; font-family: var(--board); font-weight: 700; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); margin: 12px 0 6px; }
+.p-in { width: 100%; box-sizing: border-box; font-size: 18px; padding: 10px 12px; border: 1.5px solid rgba(57,24,15,.35); border-radius: 10px; background: #fff; color: var(--ink); text-transform: none; }
+.p-drinks { display: grid; gap: 8px; }
+.p-drink { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid rgba(57,24,15,.18); border-radius: 12px; }
+.p-drink.on { border-color: var(--m-deep); background: color-mix(in srgb, var(--m-foam) 55%, #fff); }
+.p-drink.out { opacity: .45; }
+.p-drink .nm { font-family: var(--display); font-style: italic; font-size: 20px; line-height: 1.15; }
+.p-drink .pr { font-family: var(--board); font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+.p-q { display: flex; align-items: center; gap: 6px; }
+.p-q button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--m-deep); background: #fff; color: var(--m-deep); font-size: 22px; line-height: 1; cursor: pointer; }
+.p-q button:disabled { opacity: .35; cursor: default; }
+.p-q b { min-width: 22px; text-align: center; font-family: var(--board); font-size: 18px; }
+.p-go { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1.5px solid var(--m-deep); }
+.p-go .t { font-family: var(--display); font-style: italic; font-size: 32px; color: var(--m-deep); }
+.p-go .btn { background: var(--m-deep); border-color: var(--m-deep); }
+.p-go .btn:disabled { opacity: .45; cursor: default; }
+.p-done { text-align: center; padding: 10px 0 4px; }
+.p-done .big { font-family: var(--display); font-style: italic; font-size: 54px; line-height: 1; color: var(--m-deep); }
+.p-done p { margin: 8px 0 0; font-size: 17px; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -78,6 +103,7 @@ main { padding: 26px 0 70px; }
     <img src="/assets/img/logo-cream.png" alt="0866°" width="673" height="284"><span class="x">× miss. matcha</span>
     <span class="lbl">sales</span>
     <span class="p-live" id="live" hidden><i></i><span>live</span></span>
+    <button class="p-new" id="newBtn" hidden>+ new order</button>
     <button class="p-out" id="out" hidden>sign out</button>
   </div>
 </header>
@@ -120,7 +146,8 @@ main { padding: 26px 0 70px; }
           <div class="p-box"><h2>latest orders.</h2><ul class="p-orders" id="orders"></ul></div>
         </div>
       </div>
-      <p class="p-note">only your drinks are shown, at the price on the menu. cancelled orders are left out. "awaiting payment" means the customer hasn't paid at the counter yet. this page updates on its own every 30 seconds.</p>
+      <div id="sheet" class="p-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT"><div id="sheetIn"></div></div>
+      <p class="p-note">orders you take here go straight to the 0866 counter, already being made. the customer pays there, by upi or cash.<br>only your drinks are shown, at the price on the menu. cancelled orders are left out. "awaiting payment" means the customer hasn't paid at the counter yet. this page updates on its own every 30 seconds.</p>
     </section>
   </div>
 </main>
@@ -152,7 +179,7 @@ async function load(first) {
   }
 }
 function show(on) {
-  $("#login").hidden = on; $("#dash").hidden = !on; $("#live").hidden = !on; $("#out").hidden = !on;
+  $("#login").hidden = on; $("#dash").hidden = !on; $("#live").hidden = !on; $("#out").hidden = !on; $("#newBtn").hidden = !on;
   clearInterval(timer); if (on) timer = setInterval(() => { if (!document.hidden) load(false); }, 30000);
 }
 function signOut() { PIN = ""; D = null; try { localStorage.removeItem("0866_partner_pin"); } catch (e) {} show(false); $("#pin").value = ""; }
@@ -197,6 +224,54 @@ function draw() {
     return `<li><span class="no">#${pad(o.order_no)}</span><span class="what">${ls.map(l => `${l.qty} × ${esc(l.name)}`).join(", ")}</span><span class="amt">${rs(ls.reduce((a, l) => a + l.qty * l.price, 0))}</span>
       <span class="meta"><span>${o.day === today ? "today" : nice(o.day)}, ${time(o.at)}</span>${st(o.status)}${o.paid ? `<span class="pill paid">paid</span>` : `<span class="pill due">awaiting payment</span>`}</span></li>`; }).join("") || `<li class="p-empty">no matcha orders ${label === "today" ? "yet today" : "in this period"}.</li>`;
 }
+
+/* ── taking an order: their drinks only. it lands on the 0866 staff screen, already being made, to be paid at the counter ── */
+let cart = {};
+const sheetEl = $("#sheet"), inner = $("#sheetIn");
+function closeSheet() { sheetEl.hidden = true; }
+function newOrder() {
+  if (!D) return; cart = {};
+  const drinks = D.items.filter(i => i.on_menu !== false);
+  inner.innerHTML = `<h2 id="sheetT">new order <button class="p-x" data-close aria-label="close">×</button></h2>
+    <label class="p-l" for="nName">customer's name</label><input class="p-in" id="nName" maxlength="40" autocomplete="off" placeholder="so the counter can call them">
+    <span class="p-l">drinks</span><div class="p-drinks">${drinks.map(i => `<div class="p-drink${i.available ? "" : " out"}" data-id="${i.id}">
+      <div><div class="nm">${esc(i.name)}</div><div class="pr">${i.available ? rs(i.price) : "sold out"}</div></div>
+      <div class="p-q"><button data-minus="${i.id}" aria-label="one less ${esc(i.name)}" disabled>−</button><b data-n="${i.id}">0</b><button data-plus="${i.id}" aria-label="one more ${esc(i.name)}"${i.available ? "" : " disabled"}>+</button></div></div>`).join("")}</div>
+    <label class="p-l" for="nNote">note for the counter (optional)</label><input class="p-in" id="nNote" maxlength="120" autocomplete="off" placeholder="less ice, oat milk…">
+    <div class="p-go"><span class="t" id="nTot">₹0</span><button class="btn" id="nGo" disabled>place order</button></div>
+    <div class="p-err" id="nErr" role="alert"></div>`;
+  sheetEl.hidden = false; $("#nName").focus();
+}
+function tally() {
+  const items = D.items, n = Object.values(cart).reduce((a, q) => a + q, 0);
+  const tot = Object.entries(cart).reduce((a, [id, q]) => a + q * (items.find(i => i.id === id) || { price: 0 }).price, 0);
+  Object.keys(cart).forEach(id => { inner.querySelector(`[data-n="${id}"]`).textContent = cart[id]; inner.querySelector(`[data-minus="${id}"]`).disabled = !cart[id]; inner.querySelector(`[data-id="${id}"]`).classList.toggle("on", cart[id] > 0); });
+  $("#nTot").textContent = rs(tot); $("#nGo").disabled = !n; $("#nGo").textContent = n ? `place order · ${n} ${n === 1 ? "drink" : "drinks"}` : "place order";
+}
+inner.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.close !== undefined) return closeSheet();
+  if (t.dataset.plus) { cart[t.dataset.plus] = Math.min(20, (cart[t.dataset.plus] || 0) + 1); return tally(); }
+  if (t.dataset.minus) { cart[t.dataset.minus] = Math.max(0, (cart[t.dataset.minus] || 0) - 1); return tally(); }
+  if (t.id === "nAgain") return newOrder();
+  if (t.id === "nGo") {
+    t.disabled = true; t.textContent = "placing…"; $("#nErr").textContent = "";
+    const name = $("#nName").value.trim();
+    try {
+      const r = await fetch(`${SB}/rest/v1/rpc/partner_new_order`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_pin: PIN, p_name: name, p_items: Object.entries(cart).filter(([, q]) => q > 0).map(([id, qty]) => ({ id, qty })), p_note: $("#nNote").value }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.message || "that didn't go through");
+      inner.innerHTML = `<h2 id="sheetT">order placed <button class="p-x" data-close aria-label="close">×</button></h2>
+        <div class="p-done"><div class="big">#${pad(j.order_no)}</div><p><b>${esc(name || "walk-in")}</b> · ${rs(j.total)}</p><p>it's on the 0866 counter now. they pay there, by upi or cash.</p></div>
+        <div class="p-go"><button class="btn ghost" data-close style="background:none;color:var(--m-deep)">done</button><button class="btn" id="nAgain">another order</button></div>`;
+      load(false);
+    } catch (err) { $("#nErr").textContent = /PIN/.test(err.message) ? "your sign-in ran out. sign in again." : err.message.toLowerCase(); tally(); }
+  }
+});
+sheetEl.addEventListener("click", e => { if (e.target === sheetEl) closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheetEl.hidden) closeSheet(); });
+$("#newBtn").addEventListener("click", newOrder);
 
 $("#login").addEventListener("submit", e => { e.preventDefault(); $("#err").textContent = ""; PIN = $("#pin").value.trim(); if (PIN) load(true); });
 $("#out").addEventListener("click", signOut);
