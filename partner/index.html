@@ -41,6 +41,8 @@ main { padding: 26px 0 70px; }
 .p-stat .k { font-family: var(--board); font-weight: 700; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
 .p-stat .v { font-family: var(--display); font-style: italic; font-size: 40px; line-height: 1.1; color: var(--m-deep); }
 .p-stat .s { font-size: 14px; color: var(--ink-soft); }
+.p-table .sub { font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; }
+.p-split-note { font-size: 15px; color: var(--ink-soft); margin: -4px 0 12px; line-height: 1.45; }
 .p-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: start; }
 @media (max-width: 900px) { .p-cols { grid-template-columns: 1fr; } }
 .p-box { background: #FFFCF6; border: 1px solid rgba(57,24,15,.14); border-radius: 16px; padding: 18px 20px; }
@@ -132,14 +134,18 @@ main { padding: 26px 0 70px; }
       <div class="p-stats">
         <div class="p-stat"><div class="k">cups sold</div><div class="v" id="sCups">0</div><div class="s" id="sCupsS"></div></div>
         <div class="p-stat"><div class="k">sales</div><div class="v" id="sSales">₹0</div><div class="s" id="sSalesS"></div></div>
+        <div class="p-stat"><div class="k">your share</div><div class="v" id="sYours">₹0</div><div class="s" id="sYoursS"></div></div>
         <div class="p-stat"><div class="k">orders with matcha</div><div class="v" id="sOrders">0</div><div class="s" id="sOrdersS"></div></div>
         <div class="p-stat"><div class="k">most ordered</div><div class="v" id="sTop" style="font-size:28px">—</div><div class="s" id="sTopS"></div></div>
       </div>
       <div class="p-cols">
         <div class="p-box">
           <h2>by drink.</h2>
-          <table class="p-table"><thead><tr><th>drink</th><th class="n">price</th><th class="n">cups</th><th class="n">sales</th></tr></thead>
-            <tbody id="byDrink"></tbody><tfoot><tr><td>total</td><td></td><td class="n" id="tCups"></td><td class="n" id="tSales"></td></tr></tfoot></table>
+          <table class="p-table"><thead><tr><th>drink</th><th class="n">price</th><th class="n">cups</th><th class="n">sales</th><th class="n">your share</th></tr></thead>
+            <tbody id="byDrink"></tbody><tfoot><tr><td>total</td><td></td><td class="n" id="tCups"></td><td class="n" id="tSales"></td><td class="n" id="tYours"></td></tr></tfoot></table>
+          <h2 style="margin-top:28px">how it's split.</h2>
+          <p class="p-split-note" id="splitNote"></p>
+          <table class="p-table"><thead><tr><th>drink</th><th class="n">price</th><th class="n">cost</th><th class="n">profit</th><th class="n">per cup to you</th></tr></thead><tbody id="terms"></tbody></table>
         </div>
         <div style="display:grid;gap:22px">
           <div class="p-box"><h2>by day.</h2><div class="p-days" id="byDay"></div></div>
@@ -156,7 +162,7 @@ const SB = "/sb";   // goes through 0866.in, because some indian internet provid
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ6ZGd6ZmVwa2d3aXp2aHB2dXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0MjYzMjYsImV4cCI6MjEwODAwMjMyNn0.e-LJedk3DSsBL6IiqaGtCgqgXMJWrK_BATcDvTlUjOo";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const rs = n => "₹" + Number(n).toLocaleString("en-IN");
+const rs = n => { const v = Math.round(Number(n) * 100) / 100; return "₹" + v.toLocaleString("en-IN", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
 const pad = n => String(n).padStart(2, "0");
 const istDay = (d = new Date()) => new Date(d.getTime() + (330 + d.getTimezoneOffset()) * 60000).toISOString().slice(0, 10);   // a yyyy-mm-dd in vijayawada
 const addDays = (day, n) => { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -198,18 +204,27 @@ function draw() {
   const days = [...new Set(lines.map(l => l.day))];
   $("#sCups").textContent = cups; $("#sCupsS").textContent = days.length > 1 ? `about ${Math.round(cups / days.length)} a day over ${days.length} days` : "";
   $("#sSales").textContent = rs(sales); $("#sSalesS").textContent = sales ? `${rs(paid)} paid · ${rs(sales - paid)} awaiting payment` : "";
+  const T = new Map(D.items.map(i => [i.name, i])), pct = Math.round((D.share ?? .4) * 100);
+  const back = l => { const t = T.get(l.name); return !l.free && t && t.flavour_by === "partner" ? l.qty * t.flavour : 0; };
+  const yours = lines.reduce((a, l) => a + (+l.yours || 0), 0), syr = lines.reduce((a, l) => a + back(l), 0);
+  $("#sYours").textContent = rs(yours); $("#sYoursS").textContent = yours ? `${rs(syr)} for your syrups + ${rs(yours - syr)}, your ${pct}% of the profit` : "";
   $("#sOrders").textContent = orders.size; $("#sOrdersS").textContent = orders.size ? `${(cups / orders.size).toFixed(1)} cups an order` : "";
 
   /* by drink: every drink on their menu, even ones not sold yet */
   const by = new Map(D.items.map(i => [i.name, { ...i, cups: 0, sales: 0 }]));
-  lines.forEach(l => { const x = by.get(l.name) || by.set(l.name, { name: l.name, price: l.price, cups: 0, sales: 0, on_menu: false }).get(l.name); x.cups += l.qty; x.sales += l.qty * l.price; });
+  lines.forEach(l => { const x = by.get(l.name) || by.set(l.name, { name: l.name, price: l.price, cups: 0, sales: 0, on_menu: false }).get(l.name); x.cups += l.qty; x.sales += l.qty * l.price; x.yours = (x.yours || 0) + (+l.yours || 0); });
   const rows = [...by.values()].filter(x => x.on_menu !== false || x.cups).sort((a, b) => b.cups - a.cups || a.price - b.price);
   const max = Math.max(1, ...rows.map(x => x.cups));
   const top = rows[0] && rows[0].cups ? rows[0] : null;
   $("#sTop").textContent = top ? top.name : "—"; $("#sTopS").textContent = top ? `${top.cups} cups` : "";
   $("#byDrink").innerHTML = rows.map(x => `<tr><td><span class="name">${esc(x.name)}</span>${x.available === false && x.on_menu ? `<span class="off">sold out now</span>` : ""}<div class="bar" style="width:${Math.round(x.cups / max * 100)}%"></div></td>
-    <td class="n">${rs(x.price)}</td><td class="n">${x.cups}</td><td class="n">${rs(x.sales)}</td></tr>`).join("");
-  $("#tCups").textContent = cups; $("#tSales").textContent = rs(sales);
+    <td class="n">${rs(x.price)}</td><td class="n">${x.cups}</td><td class="n">${rs(x.sales)}</td><td class="n">${rs(x.yours || 0)}</td></tr>`).join("");
+  $("#tCups").textContent = cups; $("#tSales").textContent = rs(sales); $("#tYours").textContent = rs(yours);
+
+  /* the split from the MOU: each side gets back what it put in at cost, the profit is shared */
+  $("#splitNote").textContent = `each cup: the selling price, minus the base cost (₹${D.items[0] && D.items[0].base != null ? +D.items[0].base : 110}: matcha, milk, ice, cup and staff), the syrup and the cold foam, is the profit. you get ${pct}% of the profit, plus the cost of your syrups back. free drinks aren't counted.${D.ends_on ? ` settled at the end of the pop-up, ${nice(D.ends_on)}.` : ""}`;
+  $("#terms").innerHTML = D.items.filter(i => i.on_menu !== false && i.base != null).map(i => { const cost = +i.base + +i.flavour + +i.foam, prof = i.price - cost, mine = (i.flavour_by === "partner" ? +i.flavour : 0) + prof * (D.share ?? .4);
+    return `<tr><td><span class="name">${esc(i.name)}</span><div class="sub">${i.flavour_by === "partner" ? `your syrup ${rs(i.flavour)}` : `0866's flavour ${rs(i.flavour)}`}${+i.foam ? ` · foam ${rs(i.foam)}` : ""}</div></td><td class="n">${rs(i.price)}</td><td class="n">${rs(cost)}</td><td class="n">${rs(prof)}</td><td class="n">${rs(mine)}</td></tr>`; }).join("");
 
   /* by day: from the first sale (or the range start) up to today */
   const all = D.lines.map(l => l.day).sort(), first = range === "all" ? (all[0] || today) : from, last = range === "yesterday" ? to : today;
